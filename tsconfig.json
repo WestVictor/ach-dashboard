@@ -22,6 +22,6 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", "tailwind.config.ts", "src/backend/mongodb/mongodb.js", "src/app/api/auth/register/send-otp/route.ts", "src/app/api/auth/register/send-otp/resend.ts", "src/app/api/auth/login/forgot-password"],
   "exclude": ["node_modules"]
 }

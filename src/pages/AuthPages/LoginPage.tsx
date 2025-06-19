@@ -1,0 +1,77 @@
+"use client"
+import AuthFrame from "@/components/auth-frame";
+import Button from "@/components/button";
+import Input from "@/components/input";
+import PasswordInput from "@/components/password-input";
+import { themeColour } from "@/utils/data";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import Oval from "react-loading-icons/dist/esm/components/oval";
+
+export default function LoginPage() {
+    const [ input, setInput ] = useState({email: "", password: "", remember: false})
+    const [ isLoading, setIsLoading ] = useState(false)
+    const [ errorMessage, setErrorMessage ] = useState("")
+    
+    const router = useRouter()
+    
+    const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
+        e.preventDefault()
+        setErrorMessage("")
+
+        try {
+            setIsLoading(true)
+            const res = await fetch("/api/auth/login", {
+                method: "post",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    email: input.email,
+                    password: input.password
+                })
+            })
+
+            const data = await res.json()
+
+            if(res.ok){
+                router.push("/dashboard")
+
+                setIsLoading(false)
+                setInput({email: "", password: "", remember: false})
+                setErrorMessage("")
+            } else {
+                setIsLoading(false)
+                setErrorMessage(data.message)
+            }
+        } catch (error) {
+            console.log(error)
+        }
+
+    }
+  return (
+    <AuthFrame>
+        <div className="space-y-5">
+            <div className="space-y-2">
+                <h2 className="text-xl font-bold">Welcome Back</h2>
+                <p className="text-sm">Securely access your account to manage payments.</p>                        
+            </div>
+
+            <form action="#" method="post" className="space-y-5">
+                <Input label="Email" placeholder="test@test.com" value={input.email} onChange={(e) => setInput(prev => ({...prev, email: e.target.value?.trim().toLowerCase()}))} autoFocus autoComplete="email" />
+                <PasswordInput label="Password" value={input.password} onChange={(e) => setInput(prev => ({...prev, password: e.target.value.trim()}))} />
+                    
+                <div className="text-sm flex justify-between">
+                    <p onClick={(e) => setInput(prev => ({...prev, remember: !prev.remember}))} className="space-x-1 cursor-pointer"><input type="checkbox" onClick={(e) => setInput(prev => ({...prev, remember: !prev.remember}))} checked={input.remember} className={`bg-[#009689] cursor-pointer`}/><span>Remember me</span></p>
+                    <Link href="/auth/login/forgot-password" className={`text-[#009689] cursor-pointer`}>Forgot Password?</Link>
+                </div>
+
+                <p className="text-red-800 text-xs">{errorMessage}</p>
+                <Button className="w-full flex justify-center hover:opacity-70" onClick={(e) => handleSubmit(e)}>{isLoading ? <Oval height={20} width={20} speed={.5} /> : "Login"}</Button>
+                <p className="text-sm">Don&apos;t have an account yet? <Link href="/auth/register" className={`text-[#009689]`}>Sign Up</Link></p>
+            </form>
+        </div> 
+    </AuthFrame>
+  )
+}

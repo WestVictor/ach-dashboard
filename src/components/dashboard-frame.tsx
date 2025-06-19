@@ -1,0 +1,104 @@
+"use client"
+import Image from "next/image";
+import { RxDashboard } from "react-icons/rx";
+import { TbUserDollar, TbFileInvoice } from "react-icons/tb";
+import { PiInvoice, PiSignOut } from "react-icons/pi";
+import { HiOutlineTrendingUp } from "react-icons/hi";
+import { HiOutlineSlash } from "react-icons/hi2";
+import { FaRegThumbsUp } from "react-icons/fa";
+import { TfiTimer } from "react-icons/tfi";
+import { IoSettingsOutline, IoChevronBackOutline, IoChevronDownOutline, IoChevronUpOutline } from "react-icons/io5";
+import { IoMdNotificationsOutline } from "react-icons/io";
+import { CiUser } from "react-icons/ci";
+import LinearGradient from "./linear-gradient";
+import Link from "next/link";
+import { currency, themeColour } from "@/utils/data";
+import { getUser } from "@/context/UserContext";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+
+export default function DashboardFrame({children}: {children: React.ReactNode}){
+    const { userData } = getUser()
+    const Wrapper = "div"
+    const router = useRouter()
+
+    const [ profileOpen, setProfileOpen ] = useState(false)
+
+    const handleSignOut = async () => {
+        try {
+            const res = await fetch("/api/auth/logout", {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json"
+                }
+            })
+
+            const data = await res.json()
+            if(res.ok){
+                router.push("/auth/login")
+            } else {
+                console.log(data.message)
+            }
+            
+        } catch (error) {
+            console.log(error)
+        }
+    }
+
+    return(
+        <div className="text-black text-sm flex gap-5">
+            <div className="relative flex-1 p-5 bg-white h-screen space-y-10">
+                <div className="flex w-full justify-center"><Image src="/auth-images/logo.png" alt="Logo" width={150} height={150} /></div>
+
+                <div className="absolute top-7 -right-3 font-bold p-1 bg-white border border-gray-300 rounded-full flex items-center justify-center cursor-pointer"><IoChevronBackOutline className="text-sm" /></div>
+                
+                <div className={`flex flex-col gap-5 *:flex *:items-center *:gap-3 *:cursor-pointer *:hover:text-[#009689]`}>
+                    <LinearGradient><RxDashboard className="text-xl" /><p>Dashboard</p></LinearGradient>
+                    <Wrapper><TbUserDollar className="text-xl" /><p>Payments Page</p></Wrapper>
+                    <Wrapper><PiInvoice className="text-xl" /><p>Invoice Management</p></Wrapper>
+                    <Wrapper><TbFileInvoice className="text-xl" /><p>Transaction Management</p></Wrapper>
+                    <Wrapper><HiOutlineTrendingUp className="text-xl" /><p>Customer Management</p></Wrapper>
+                    <Wrapper><FaRegThumbsUp className="text-xl" /><p>Reporting</p></Wrapper>
+                    <Wrapper><TfiTimer className="text-xl" /><p>Fraud Control</p></Wrapper>
+                    <Wrapper><IoSettingsOutline className="text-xl" /><p>Settings</p></Wrapper>
+                </div>
+            </div>
+            <div className="flex-4">
+                <div className="bg-white flex justify-between px-5 py-8 h-20">
+                    <div className="flex items-center gap-1">
+                        <Link href="/dashboard">Dashbord</Link>
+                        <HiOutlineSlash />                        
+                    </div>
+                    <div className="flex items-center gap-7">
+                        <IoMdNotificationsOutline className="text-xl cursor-pointer" />
+                        <div>
+                            <p className="font-light">Current Balance</p>
+                            <div className="flex items-center gap-1 text-base">
+                                <span className="font-bold">{currency}{userData.balance}</span>
+                                <IoChevronDownOutline />
+                            </div>
+                        </div>
+                        <div className="flex items-center relative cursor-pointer" onClick={() => setProfileOpen(prev => !prev)}>
+                            <Image src={userData.imageUrl} alt={userData.name} width={50} height={50} className="rounded-full" />
+                            <div className="flex gap-3 items-center">
+                                <div>
+                                    <p>{userData.name}</p>
+                                    <p className="font-light">{userData.role}</p>
+                                </div>
+                                {profileOpen ? <IoChevronUpOutline /> : <IoChevronDownOutline />}
+                            </div>
+                            {profileOpen && <div className="absolute right-0 top-15 shadow-xl rounded-md *:flex *:items-center *:gap-2 p-5 *:my-3 w-48 z-5">
+                                <div className={`hover:text-[#009689] cursor-pointer`}><CiUser className="text-xl" /><span>Profile</span></div>
+                                <hr className="border-1 border-[#EAEAEA]"/>
+                                <div className={`hover:text-[#009689] cursor-pointer`}><IoSettingsOutline className="text-xl" /><span>Settings</span></div>
+                                <hr className={`border-1 border-[#EAEAEA]`}/>
+                                <div onClick={handleSignOut} className="text-[#D92D20] cursor-pointer"><PiSignOut className="text-xl" /><span>Sign Out</span></div>
+                            </div>}
+                        </div>
+                    </div>
+                </div>
+                <div className="mt-5 mr-5">{children}</div>           
+            </div>
+        </div>
+    )
+}
