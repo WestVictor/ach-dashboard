@@ -7,8 +7,8 @@ export function formatCurrency(number: number) {
     const formattedNumber = new Intl.NumberFormat('en-US', {
         style: 'currency',
         currency: 'USD',
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
+        // minimumFractionDigits: 2,
+        // maximumFractionDigits: 2
     }).format(absoluteNumber);
     
     return isNegative ? `-${formattedNumber}` : formattedNumber;

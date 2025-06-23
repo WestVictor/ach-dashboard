@@ -78,21 +78,21 @@ export default function DashboardFrame({children}: {children: React.ReactNode}){
                                 <IoChevronDownOutline />
                             </div>
                         </div>
-                        <div className="flex items-center relative cursor-pointer" onClick={() => setProfileOpen(prev => !prev)}>
+                        <div className="flex items-center relative cursor-pointer">
                             <Image src={userData.imageUrl} alt={userData.name} width={50} height={50} className="rounded-full" />
-                            <div className="flex gap-3 items-center">
+                            <div className="flex gap-3 items-center" onClick={() => setProfileOpen(prev => !prev)}>
                                 <div>
                                     <p>{userData.name}</p>
                                     <p className="font-light">{userData.role}</p>
                                 </div>
                                 {profileOpen ? <IoChevronUpOutline /> : <IoChevronDownOutline />}
                             </div>
-                            {profileOpen && <div className="absolute right-0 top-15 shadow-xl rounded-md *:flex *:items-center *:gap-2 p-5 *:my-3 w-48 z-5">
+                            {profileOpen && <div className="absolute right-0 top-15 shadow-xl rounded-md *:flex *:items-center *:gap-2 p-5 *:my-3 w-48 bg-white z-10">
                                 <div className={`hover:text-[#009689] cursor-pointer`}><CiUser className="text-xl" /><span>Profile</span></div>
                                 <hr className="border-1 border-[#EAEAEA]"/>
                                 <div className={`hover:text-[#009689] cursor-pointer`}><IoSettingsOutline className="text-xl" /><span>Settings</span></div>
                                 <hr className={`border-1 border-[#EAEAEA]`}/>
-                                <div onClick={handleSignOut} className="text-[#D92D20] cursor-pointer"><PiSignOut className="text-xl" /><span>Sign Out</span></div>
+                                <div onClick={handleSignOut} className="text-[#D92D20] cursor-pointer hover:opacity-90"><PiSignOut className="text-xl" /><span>Sign Out</span></div>
                             </div>}
                         </div>
                     </div>

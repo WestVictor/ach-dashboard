@@ -8,6 +8,8 @@ import { useEffect, useState } from "react";
 import { formatCurrency, formatDate } from "@/utils/helpers";
 import Image from "next/image";
 import TransactionStatus from "@/components/transaction-status";
+import TransactionTrendChart from "@/components/basic-line-chart";
+import { Customer } from "@/app/api/transactions/customers/route";
 
 interface Transaction{
     date: string, 
@@ -17,11 +19,18 @@ interface Transaction{
     type: "payment" | "refund" | "invoice"
 }
 
+interface MonthlyStats{
+    dateData: string[], 
+    revenueData: number[]
+}
+
 export default function OverviewPage(){
     const [ overviewStats, setOverviewStats ] = useState({ totalPending: '..', totalCompleted: '..', transactionCount: '..', revenue: '..' })
     const [ transactionInfo, setTransactionInfo ] = useState<Transaction[]>()
+    const [ monthlyStats, setMonthlyStats ] = useState<MonthlyStats>({ dateData: [], revenueData: [] })
+    const [ customerData, setCustomerData ] = useState<Customer[]>()
 
-    const handleOverviewInfo = async () => {
+    const handleDailyStats = async () => {
         try {
             const res = await fetch("/api/transactions/daily-stats")
 
@@ -33,7 +42,9 @@ export default function OverviewPage(){
         } catch (error) {
             console.log(error)
         }
+    }
 
+    const handleRecentTransactions = async () => {
         try {
             const res = await fetch("/api/transactions")
 
@@ -46,9 +57,39 @@ export default function OverviewPage(){
             console.log(error)
         }
     }
+
+    const handleMonthlyStats = async () => {
+        try {
+            const res = await fetch("/api/transactions/trend-chart")
+
+            if (res.ok){
+                const data = await res.json()
+                setMonthlyStats(data)
+            }
+        } catch (error) {
+            console.log(error)
+        }
+    }
+
+    const handleCustomerData = async () => {
+        try {
+            const res = await fetch("/api/transactions/customers")
+
+            if (res.ok){
+                const data = await res.json()
+                setCustomerData(data.customers)
+            }
+        } catch (error) {
+            console.log(error)
+        }
+    }
     useEffect(() => {
-        handleOverviewInfo()
+        handleDailyStats()
+        handleRecentTransactions()
+        handleMonthlyStats()
+        handleCustomerData()
     }, [])
+
     return(
         <DashboardFrame>
             <div>
@@ -68,7 +109,7 @@ export default function OverviewPage(){
                         </LinearGradient>                        
                     </div>
                 </div>
-                <div className="flex gap-10 mt-5 *:bg-white *:relative *:flex-1 *:p-5 *:rounded-md">
+                <div className="flex gap-10 mt-5 *:bg-white *:relative *:flex-1 *:p-5 *:rounded-lg">
                     <div>
                         <p className="font-bold mb-5">Quick Stats</p>
 
@@ -101,24 +142,27 @@ export default function OverviewPage(){
                            <p className="font-bold">Recent Transactions</p> 
                            <span className={`underline text-[#009689]`}>View all</span>
                         </div>
-                       <div className="grid grid-cols-4 gap-2 mt-3"> 
+                       <div className="mt-3"> 
                             {transactionInfo && (
-                                <div className="contents font-bold"> 
-                                <p>Date</p>
-                                <p>Description</p>
-                                <p>Amount</p>
-                                <p>Status</p>
+                                <div className="flex justify-between w-full font-bold"> 
+                                    <p>Date</p>
+                                    <p>Description</p>
+                                    <p>Amount</p>
+                                    <p>Status</p>
                                 </div>
                             )}
 
                             {transactionInfo?.map((item, index) => (
-                                <div className="contents" key={index}> 
-                                    <p>{formatDate(item.date)}</p>
-                                    <p className="text-xs">{item.description}</p>
-                                    <p>{formatCurrency(item.amount)}</p>
-                                    <TransactionStatus status={item.status} type={item.type} name={item.status}/>
+                                <div>
+                                    <div className="flex justify-between w-full *:w-full py-3" key={index}> 
+                                        <p>{formatDate(item.date)}</p>
+                                        <p className="text-xs">{item.description}</p>
+                                        <p className="text-end">{formatCurrency(item.amount)}</p>
+                                        <div className="ml-2"><TransactionStatus status={item.status} type={item.type} name={item.status} /></div>
+                                    </div>     
+                                    {transactionInfo[index + 1] !== undefined && <hr className={`border-1 border-[#EAEAEA]`}/> }                                
                                 </div>
-                            ))}
+                            ))}                                
 
                             {!transactionInfo && (
                                 <div className="mt-5 col-span-4"> 
@@ -126,6 +170,25 @@ export default function OverviewPage(){
                                 </div>
                             )}
                         </div>
+                    </div>
+                </div>
+                <div className="flex gap-10 mt-5 *:bg-white *:relative *:p-5 *:rounded-lg">
+                    <div className="flex-2"><TransactionTrendChart dateData={monthlyStats?.dateData} revenueData={monthlyStats?.revenueData} /></div>
+                    <div className="flex-1">
+                        <p className="font-bold mb-5">Top Customers</p>
+                        {customerData?.slice(0, 5).map((item) => (
+                            <div className="">
+                                <div key={item.imageUrl} className="flex justify-between items-center py-3">
+                                    <div className="flex items-center gap-3">
+                                        <Image src={item.imageUrl} alt={item.name} width={50} height={50} className="rounded-full object-cover" style={{ aspectRatio: '1/1' }} />
+                                        <p>{item.name}</p>
+                                    </div>
+                                    <p>{formatCurrency(item.totalSpent)}</p>
+                                </div>                     
+                                <hr className="border-1 border-[#EAEAEA]"/>           
+                            </div>
+                        ))}
+                        <div className="absolute bottom-0 right-0"><Image src="/logo-fade-down.png" alt="Logo" width={100} height={100} /></div>
                     </div>
                 </div>
             </div>

@@ -7,6 +7,7 @@ export async function GET(){
         await connectMongoDB()
 
         const dailyStats = await DailyStats.find()
+
         for (const stats of dailyStats){
             if(stats.date === (new Date().toDateString())){
                 return NextResponse.json({ stats }, { status: 200 })
