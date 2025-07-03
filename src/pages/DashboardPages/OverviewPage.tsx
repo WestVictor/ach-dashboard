@@ -10,6 +10,8 @@ import Image from "next/image";
 import TransactionStatus from "@/components/transaction-status";
 import TransactionTrendChart from "@/components/basic-line-chart";
 import { Customer } from "@/app/api/transactions/customers/route";
+import Link from "next/link";
+import { makePaymentRoute } from "@/utils/routeMap";
 
 interface Transaction{
     date: string, 
@@ -95,14 +97,17 @@ export default function OverviewPage(){
             <div>
                 <div className="flex items-center justify-between">
                     <div className="flex gap-5">
-                        <h2 className="text-2xl font-semibold">Dashboard Overview</h2>
+                        <h2 className="text-xl font-semibold">Dashboard Overview</h2>
                         <div className="flex items-center gap-1 text-sm"><p>Today</p><IoChevronDownOutline /></div>                        
                     </div>
                     <div className="*:flex *:items-center *:justify-center *:gap-2 font-semibold flex gap-5">
-                        <LinearGradient>
-                            <p>Make Payments</p>
-                            <IoIosSend />
-                        </LinearGradient>
+                        <Link href={makePaymentRoute}>
+                            <LinearGradient>
+                                <p>Make Payments</p>
+                                <IoIosSend />
+                            </LinearGradient>                        
+                        </Link>
+
                         <LinearGradient outline>
                             <p>Create invoice</p>
                             <FaPlus />    

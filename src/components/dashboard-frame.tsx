@@ -12,15 +12,31 @@ import { IoMdNotificationsOutline } from "react-icons/io";
 import { CiUser } from "react-icons/ci";
 import LinearGradient from "./linear-gradient";
 import Link from "next/link";
-import { currency, themeColour } from "@/utils/data";
+import { currency } from "@/utils/data";
 import { getUser } from "@/context/UserContext";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { dashboardRoute } from "@/utils/routeMap";
 
-export default function DashboardFrame({children}: {children: React.ReactNode}){
+interface RouteMap{
+    name: string,
+    path: string
+}
+export default function DashboardFrame({children, routeMap}: {children: React.ReactNode, routeMap?: RouteMap[] }){
     const { userData } = getUser()
-    const Wrapper = "div"
+    const { activeNavItem } = getUser()
     const router = useRouter()
+
+    const NAV_LIST = [
+        <div><RxDashboard className='text-xl' /><p>Dashboard</p></div>, 
+        <div><TbUserDollar className="text-xl" /><p>Payments Page</p></div>, 
+        <div><PiInvoice className="text-xl" /><p>Invoice Management</p></div>, 
+        <div><TbFileInvoice className="text-xl" /><p>Transaction Management</p></div>, 
+        <div><HiOutlineTrendingUp className="text-xl" /><p>Customer Management</p></div>, 
+        <div><FaRegThumbsUp className="text-xl" /><p>Reporting</p></div>, 
+        <div><TfiTimer className="text-xl" /><p>Fraud Control</p></div>,  
+        <div><IoSettingsOutline className="text-xl" /><p>Settings</p></div>
+    ]
 
     const [ profileOpen, setProfileOpen ] = useState(false)
 
@@ -44,30 +60,39 @@ export default function DashboardFrame({children}: {children: React.ReactNode}){
             console.log(error)
         }
     }
-
     return(
         <div className="text-black text-sm flex gap-5">
-            <div className="relative flex-1 p-5 bg-white h-screen space-y-10">
+            <div className="relative flex-1 p-5 bg-white space-y-10">
                 <div className="flex w-full justify-center"><Image src="/auth-images/logo.png" alt="Logo" width={150} height={150} /></div>
 
                 <div className="absolute top-7 -right-3 font-bold p-1 bg-white border border-gray-300 rounded-full flex items-center justify-center cursor-pointer"><IoChevronBackOutline className="text-sm" /></div>
                 
-                <div className={`flex flex-col gap-5 *:flex *:items-center *:gap-3 *:cursor-pointer *:hover:text-[#009689]`}>
-                    <LinearGradient><RxDashboard className="text-xl" /><p>Dashboard</p></LinearGradient>
-                    <Wrapper><TbUserDollar className="text-xl" /><p>Payments Page</p></Wrapper>
-                    <Wrapper><PiInvoice className="text-xl" /><p>Invoice Management</p></Wrapper>
-                    <Wrapper><TbFileInvoice className="text-xl" /><p>Transaction Management</p></Wrapper>
-                    <Wrapper><HiOutlineTrendingUp className="text-xl" /><p>Customer Management</p></Wrapper>
-                    <Wrapper><FaRegThumbsUp className="text-xl" /><p>Reporting</p></Wrapper>
-                    <Wrapper><TfiTimer className="text-xl" /><p>Fraud Control</p></Wrapper>
-                    <Wrapper><IoSettingsOutline className="text-xl" /><p>Settings</p></Wrapper>
+                <div className={`flex flex-col gap-5 **:flex **:items-center **:gap-3 **:cursor-pointer `}>
+                    {NAV_LIST.map((item, index) => (
+                        <Link 
+                        key={index} 
+                        href={index === 0 ? dashboardRoute : `/dashboard/${item.props.children[1].props.children.toLowerCase().replace(/\s+/g, '-')}`}
+                        >
+                        {activeNavItem === index ? (
+                            <LinearGradient>{item}</LinearGradient>
+                        ) : (
+                            <div className="hover:text-[#009689]">{item}</div>
+                        )}
+                        </Link>
+                    ))}
                 </div>
             </div>
             <div className="flex-4">
                 <div className="bg-white flex justify-between px-5 py-8 h-20">
                     <div className="flex items-center gap-1">
-                        <Link href="/dashboard">Dashbord</Link>
-                        <HiOutlineSlash />                        
+                        <Link href={dashboardRoute} className="hover:text-[#009689]">Dashboard</Link>
+                        <HiOutlineSlash /> 
+                        {routeMap?.map(({name, path}, index) => {
+                            return <div key={name} className="flex items-center gap-1">
+                                <Link href={`${path}`} className="hover:text-[#009689]">{name}</Link>
+                                <HiOutlineSlash /> 
+                            </div>
+                        })}               
                     </div>
                     <div className="flex items-center gap-7">
                         <IoMdNotificationsOutline className="text-xl cursor-pointer" />

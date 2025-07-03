@@ -3,6 +3,7 @@ import { Poppins } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { UserProvider } from "@/context/UserContext";
+import { PaymentProvider } from "@/context/PaymentContext";
 
 const poppinsSans = Poppins({
   variable: "--font-poppins",
@@ -28,7 +29,9 @@ export default function RootLayout({
       >
         <AuthProvider>
           <UserProvider>
-            {children}
+            <PaymentProvider>
+              {children}
+            </PaymentProvider>
           </UserProvider>
         </AuthProvider>
         

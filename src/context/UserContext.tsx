@@ -17,9 +17,9 @@ enum userRoles{
 
 export const UserProvider = ({ children }: any) => {
     const [ userData, setUserData ] = useState<userData>({ name: "John Wink", role: userRoles.Admin, balance: 25_000, imageUrl: "/profile.png" })
-
+    const [ activeNavItem, setActiveNavItem ] = useState(0)
     return(
-        <UserContext.Provider value={{ userData, setUserData }}>
+        <UserContext.Provider value={{ userData, setUserData, activeNavItem, setActiveNavItem }}>
             { children }
         </UserContext.Provider>
     )

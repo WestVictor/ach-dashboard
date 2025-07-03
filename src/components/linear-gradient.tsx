@@ -6,14 +6,15 @@ interface gradientUnits {
     to?: string,
     className?: string,
     outline?: boolean,
+    href?: string,
     children: React.ReactNode
 }
 
-const LinearGradient = forwardRef<HTMLDivElement, gradientUnits>(({from=themeColour, to="#05DF72", children, className, outline, ...props}, ref) => {
+const LinearGradient = forwardRef<HTMLDivElement, gradientUnits>(({from=themeColour, to="#05DF72", children, className, outline, href, ...props}, ref) => {
     return(
-        <div ref={ref} className={`py-3 px-5 rounded-xl ${outline ? `text-[#009689] bg-white border-[1.5] border-[#009689]` : `text-white bg-linear-to-r from-[${from}] to-[${to}]`} ${className}`} {...props}>
+        <div ref={ref} className={`${className} flex items-center justify-center py-3 px-5 rounded-xl cursor-pointer hover:opacity-85 ${outline ? `text-[#009689] bg-white border-[1.5] border-[#009689]` : `text-white bg-linear-to-r from-[${from}] to-[${to}]`}`} {...props}>
             {children}
-        </div>
+        </div>            
     )
 })
 

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { dashboardRoute, paymentsPageRoute } from "./utils/routeMap";
 
 
 export default async function middleware(request: NextRequest) {
@@ -12,12 +13,12 @@ export default async function middleware(request: NextRequest) {
 
     // Public pages
     const publicRoutes = ['/auth/login', '/auth/register', '/auth/login/forgot-password']
-    if (publicRoutes.some(route => route == pathname)){
+    if (publicRoutes.some(route => route === pathname)){
         return NextResponse.next()
     }
 
     // Protected pages
-    const protectedRoutes = ["/dashboard"]
+    const protectedRoutes = [dashboardRoute, paymentsPageRoute]
     const isProtected = protectedRoutes.some(route => pathname.startsWith(route))
     if (isProtected && !token){
         return NextResponse.redirect(new URL("/auth/login", request.url))

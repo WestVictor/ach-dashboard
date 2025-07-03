@@ -9,7 +9,20 @@ const customerSchema = new mongoose.Schema({
         type: String,
         required: true
     },
-    phone: {
+    mobileNumber: {
+        type: String,
+        required: true
+    },
+    accountNumber: {
+        type: String,
+        required: true
+    },
+    accountType: {
+        type: String,
+        enum: ["Savings", "Current"] as const,
+        required: true
+    },
+    bankName: {
         type: String,
         required: true
     },

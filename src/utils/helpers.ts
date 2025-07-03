@@ -1,3 +1,5 @@
+import { emailRegex } from "./data";
+
 export function formatCurrency(number: number) {
     const isNegative = number < 0;
 

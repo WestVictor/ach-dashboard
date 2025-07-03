@@ -16,6 +16,7 @@ export async function POST(req: NextRequest){
         }
 
         const { fullName, password, referralCode, business } = tempUser[0]
+        // password has already been encrypted in tempUser
 
         const users = await User.find({ email: email });
 

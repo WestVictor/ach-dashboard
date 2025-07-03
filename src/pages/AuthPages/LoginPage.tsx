@@ -4,6 +4,7 @@ import Button from "@/components/button";
 import Input from "@/components/input";
 import PasswordInput from "@/components/password-input";
 import { themeColour } from "@/utils/data";
+import { dashboardRoute } from "@/utils/routeMap";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -37,7 +38,7 @@ export default function LoginPage() {
             const data = await res.json()
 
             if(res.ok){
-                router.push("/dashboard")
+                router.push(dashboardRoute)
 
                 setIsLoading(false)
                 setInput({email: "", password: "", remember: false})

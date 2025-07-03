@@ -13,6 +13,9 @@ export const validReferralCodes = () => [
 
 export const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 export const passwordRegex = /^(?=.*[0-9])(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]).{8,}$/
+export const numberRegex = /^\d+$/
+export const accountNumberRegex = /^\d{8,12}$/
+export const amountRegex = /^\d+(\.\d{1,2})?$/
 
 export const currency = "$"
 

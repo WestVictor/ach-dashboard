@@ -2,7 +2,7 @@ import Customer from "@/backend/models/payment-models/customer";
 import { connectMongoDB } from "@/backend/mongodb";
 import { NextResponse } from "next/server";
 
-export interface Customer{
+export interface Customer {
     name: string, 
     imageUrl: string, 
     totalSpent: number
