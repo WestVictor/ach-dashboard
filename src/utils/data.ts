@@ -16,7 +16,8 @@ export const passwordRegex = /^(?=.*[0-9])(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>
 export const numberRegex = /^\d+$/
 export const accountNumberRegex = /^\d{8,12}$/
 export const amountRegex = /^\d+(\.\d{1,2})?$/
+export const dateRegex = /^(0[1-9]|1[0-2])\/(0[1-9]|[12][0-9]|3[01])\/\d{4}$/ // MM/DD/YYYY
+export const invoiceRegex = /^INV-\d{4}$/ 
 
 export const currency = "$"
-
 export const themeColour = "#009689"

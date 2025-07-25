@@ -90,7 +90,7 @@ export default function DashboardFrame({children, routeMap}: {children: React.Re
                         {routeMap?.map(({name, path}, index) => {
                             return <div key={name} className="flex items-center gap-1">
                                 <Link href={`${path}`} className="hover:text-[#009689]">{name}</Link>
-                                <HiOutlineSlash /> 
+                                {routeMap[index + 1] !== undefined && <HiOutlineSlash />}
                             </div>
                         })}               
                     </div>

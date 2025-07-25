@@ -3,7 +3,6 @@ import AuthFrame from "@/components/auth-frame";
 import Button from "@/components/button";
 import Input from "@/components/input";
 import PasswordInput from "@/components/password-input";
-import { themeColour } from "@/utils/data";
 import { dashboardRoute } from "@/utils/routeMap";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -11,7 +10,7 @@ import { useState } from "react";
 import Oval from "react-loading-icons/dist/esm/components/oval";
 
 export default function LoginPage() {
-    const [ input, setInput ] = useState({email: "victorwaribokowest@gmail.com", password: "Belema&uniben12", remember: false})
+    const [ input, setInput ] = useState({email: "victorwaribokowest@gmail.com", password: "Belema&uniben123", remember: false})
     const [ isLoading, setIsLoading ] = useState(false)
     const [ errorMessage, setErrorMessage ] = useState("")
     const [ isLoginAccurate, setLoginIsAccurate ] = useState(false)
@@ -56,7 +55,7 @@ export default function LoginPage() {
     <AuthFrame>
         {isLoginAccurate ? 
             <div className="flex flex-col items-center text-center space-y-5 w-2/3">
-                <span><svg width="53" height="53" viewBox="0 0 53 53" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="26.4987" cy="26.5001" r="25.5968" fill="url(#paint0_linear_6057_932)"/><path d="M38.7793 18.0479L22.9107 33.9164L15.6978 26.7034" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="paint0_linear_6057_932" x1="4.23807" y1="85.9213" x2="95.9479" y2="75.8243" gradientUnits="userSpaceOnUse"><stop stop-color="#009689"/><stop offset="1" stop-color="#05DF72"/></linearGradient></defs></svg></span>
+                <span><svg width="25" height="25" viewBox="0 0 53 53" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="26.4987" cy="26.5001" r="25.5968" fill="url(#paint0_linear_6057_932)"/><path d="M38.7793 18.0479L22.9107 33.9164L15.6978 26.7034" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="paint0_linear_6057_932" x1="4.23807" y1="85.9213" x2="95.9479" y2="75.8243" gradientUnits="userSpaceOnUse"><stop stop-color="#009689"/><stop offset="1" stop-color="#05DF72"/></linearGradient></defs></svg></span>
 
                 <h2 className="text-2xl font-bold">Login Successful</h2>
                 <p className="text-sm">Getting you in...</p>

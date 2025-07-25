@@ -1,6 +1,7 @@
 "use client"
 import LinearGradient from "@/components/linear-gradient";
 import PaymentSuccessNotification from "@/components/payment-success-notification";
+import ToastNotifiction from "@/components/toast-notification";
 import { initialBankAccountDetails, paymentContextUse } from "@/context/PaymentContext";
 import { formatCurrency } from "@/utils/helpers";
 import { dashboardRoute } from "@/utils/routeMap";
@@ -40,17 +41,20 @@ export default function PaymentSummary(){
             if(res.ok){
                 setIsLoading(false)
                 setNotificationShow({ display: true, status: "Success" });
-                setTimeout(() => {
-                    setNotificationShow({ display: false, status: "" });
-                }, 7000);
-
                 setPaymentComplete(true)
-                setComponentPage(0)
-                setComponentIsComplete({ first: false, second: false, third: false, fourth: false })
-                setCustomerDetails({ name: "", email: "", mobileNumber: "" }) 
-                setPaymentDetails({ amount: "", description: "" }) 
-                setBankAccountDetails(initialBankAccountDetails)
-                router.push(dashboardRoute)
+                
+                setTimeout(() => {
+                    setTimeout(() => {
+                        setNotificationShow({ display: false, status: "" });
+                    }, 7000);
+
+                    setComponentPage(0)
+                    setComponentIsComplete({ first: false, second: false, third: false, fourth: false })
+                    setCustomerDetails({ name: "", email: "", mobileNumber: "" }) 
+                    setPaymentDetails({ amount: "", description: "" }) 
+                    setBankAccountDetails(initialBankAccountDetails)
+                    router.push(dashboardRoute)                    
+                }, 2000)
             }
         } catch (error) {
             console.log(error)
@@ -59,14 +63,14 @@ export default function PaymentSummary(){
 
     return(
         paymentComplete ?
-        <div className="w-[250%] flex justify-center">
-            <div className="flex flex-col items-center text-center space-y-5 w-2/3">
-                <span><svg width="53" height="53" viewBox="0 0 53 53" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="26.4987" cy="26.5001" r="25.5968" fill="url(#paint0_linear_6057_932)"/><path d="M38.7793 18.0479L22.9107 33.9164L15.6978 26.7034" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="paint0_linear_6057_932" x1="4.23807" y1="85.9213" x2="95.9479" y2="75.8243" gradientUnits="userSpaceOnUse"><stop stop-color="#009689"/><stop offset="1" stop-color="#05DF72"/></linearGradient></defs></svg></span>
+            <div className="w-[250%] flex justify-center">
+                <div className="flex flex-col items-center text-center space-y-5 w-2/3">
+                    <span><svg width="25" height="25" viewBox="0 0 53 53" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="26.4987" cy="26.5001" r="25.5968" fill="url(#paint0_linear_6057_932)"/><path d="M38.7793 18.0479L22.9107 33.9164L15.6978 26.7034" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="paint0_linear_6057_932" x1="4.23807" y1="85.9213" x2="95.9479" y2="75.8243" gradientUnits="userSpaceOnUse"><stop stop-color="#009689"/><stop offset="1" stop-color="#05DF72"/></linearGradient></defs></svg></span>
 
-                <h2 className="text-2xl font-bold">Payment Successful</h2>
-                <p className="text-sm">Redirecting to dashboard</p>
-            </div>            
-        </div>
+                    <h2 className="text-2xl font-bold">Payment Successful</h2>
+                    <p className="text-sm">Redirecting to dashboard</p>
+                </div>            
+            </div>
 
         : <div className="w-[150%] relative">
             <div className="bg-white p-5 rounded-md relative space-y-5">
@@ -101,7 +105,10 @@ export default function PaymentSummary(){
                 <div onClick={handleConfirmPayment} className="w-48"><LinearGradient className="gap-3">{isLoading ? <Oval height={20} width={20} speed={.5} /> : <div className="flex items-center gap-3"><p>Confirm Payment</p><FaArrowRight className=""/></div>}</LinearGradient></div> 
             </div>     
             { notificationShow.display && <div>
-                { notificationShow.status === "Success" && <PaymentSuccessNotification amount={paymentDetails.amount} name={customerDetails.name} className="absolute -top-40 -right-90" />}    
+                { notificationShow.status === "Success" && 
+                    <ToastNotifiction value={<PaymentSuccessNotification amount={paymentDetails.amount} name={customerDetails.name} className="absolute -top-40 -right-90" />}
+                    />
+                }    
             </div>}        
         </div>
     )

@@ -4,6 +4,7 @@ import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { UserProvider } from "@/context/UserContext";
 import { PaymentProvider } from "@/context/PaymentContext";
+import { InvoiceProvider } from "@/context/InvoiceContext";
 
 const poppinsSans = Poppins({
   variable: "--font-poppins",
@@ -30,7 +31,9 @@ export default function RootLayout({
         <AuthProvider>
           <UserProvider>
             <PaymentProvider>
-              {children}
+              <InvoiceProvider>
+                {children}
+              </InvoiceProvider>
             </PaymentProvider>
           </UserProvider>
         </AuthProvider>

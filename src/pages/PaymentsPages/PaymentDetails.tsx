@@ -1,6 +1,7 @@
 "use client"
 import Input from "@/components/input"
 import LinearGradient from "@/components/linear-gradient"
+import ResetContinueButton from "@/components/reset-continue-buttons"
 import { paymentContextUse } from "@/context/PaymentContext"
 import { amountRegex } from "@/utils/data"
 import { useEffect, useState } from "react"
@@ -21,7 +22,7 @@ export default function PaymentDetails() {
 
     const handleContinueButton = () => {
         if (paymentDetails.amount === "" || !amountRegex.test(paymentDetails.amount)){
-            setErrorMessage("All fields must be complete before proceeding")
+            setErrorMessage("All fields must be completed before proceeding")
         } else {
             setComponentPage(2)
             setComponentIsComplete((prev: any) => ({...prev, second: true}))
@@ -43,10 +44,7 @@ export default function PaymentDetails() {
                     <p className="text-red-800 text-xs mt-5">{errorMessage}</p>
                 </div>
             </div>
-            <div className="flex gap-3 justify-end mt-5">
-                <div onClick={() => setPaymentDetails({ amount: "", description: "" })}><LinearGradient outline>Reset</LinearGradient>   </div>
-                <div onClick={handleContinueButton}><LinearGradient className="gap-3"><p>Continue</p><FaArrowRight className=""/></LinearGradient></div>
-            </div>             
+            <ResetContinueButton handleResetForm={() => setPaymentDetails({ amount: "", description: "" })} handleContinueButton={handleContinueButton}/>   
         </div>
 
     )

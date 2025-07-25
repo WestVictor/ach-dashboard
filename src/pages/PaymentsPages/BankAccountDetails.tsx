@@ -1,6 +1,7 @@
 "use client"
 import Input from "@/components/input";
 import LinearGradient from "@/components/linear-gradient";
+import ResetContinueButton from "@/components/reset-continue-buttons";
 import { initialBankAccountDetails, paymentContextUse } from "@/context/PaymentContext";
 import { accountNumberRegex, themeColour } from "@/utils/data";
 import { useState, useEffect } from "react";
@@ -78,10 +79,7 @@ export default function BankAccountDetails(){
                 </div>
                 <p className="text-red-800 text-xs mt-5">{errorMessage}</p>
             </div>
-            <div className="flex gap-3 justify-end mt-5">
-                <div onClick={() => setBankAccountDetails(initialBankAccountDetails)}><LinearGradient outline>Reset</LinearGradient>   </div>
-                <div onClick={handleContinueButton}><LinearGradient className="gap-3"><p>Continue</p><FaArrowRight className=""/></LinearGradient></div>
-            </div> 
+            <ResetContinueButton handleResetForm={() => setBankAccountDetails(initialBankAccountDetails)} handleContinueButton={handleContinueButton}/>
         </div>
 
     )

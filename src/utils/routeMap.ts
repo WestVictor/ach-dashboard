@@ -1,3 +1,5 @@
 export const dashboardRoute = "/dashboard"
 export const paymentsPageRoute = "/dashboard/payments-page"
 export const makePaymentRoute = "/dashboard/payments-page/make-payment"
+export const invoicePageRoute = "/dashboard/invoice-management"
+export const createInvoiceRoute = "/dashboard/invoice-management/create-invoice"

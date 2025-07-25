@@ -83,10 +83,12 @@ export default function RecentPage(){
                             </div>
                             <p>{formatCurrency(+item.amount)}</p>
                             <p>{formatDate(item.createdAt || "..")}</p>
-                            <div style={{
-                                    backgroundColor: item.status === "Success" ? "#037B3F14": "#D92D2014",
-                                    color: item.status === "Success" ? "#037B3F": "#D92D20",
-                                }} className={`rounded-full flex items-center justify-center`}>{item.status}</div>
+                            <div className="flex items-center justify-start">
+                                <div style={{
+                                        backgroundColor: item.status === "Success" ? "#037B3F14": "#D92D2014",
+                                        color: item.status === "Success" ? "#037B3F": "#D92D20",
+                                    }} className={`rounded-full flex items-center justify-center px-3`}>{item.status}</div>
+                            </div>
                             <p>View Details</p>
                         </div>
                     )
