@@ -1,4 +1,5 @@
 "use client"
+import ErrorMessage from "@/components/error-message";
 import Input from "@/components/input";
 import LinearGradient from "@/components/linear-gradient";
 import ResetContinueButton from "@/components/reset-continue-buttons";
@@ -56,7 +57,7 @@ export default function BankAccountDetails(){
                         <option value="Checking">Checking</option>
                     </select>
                 </div>
-                <p className="text-red-800 text-xs mt-5">{errorMessage}</p>
+                <ErrorMessage errorMessage={errorMessage} />
             </div>            
             <div className="bg-white space-y-2 flex flex-col gap-2 mt-5">
                 <label htmlFor="accountType" className="text-xs text-stone-400">Payment Processing Type</label>
@@ -77,7 +78,7 @@ export default function BankAccountDetails(){
                     >{bankAccountDetails.confirmInput ? <MdOutlineCheckBox className={`text-xl text-[${themeColour}]`} /> : <MdCheckBoxOutlineBlank className={`text-xl text-[${themeColour}]`} />}
                     <p>I confirm the entered details are correct.</p>
                 </div>
-                <p className="text-red-800 text-xs mt-5">{errorMessage}</p>
+                <ErrorMessage errorMessage={errorMessage} />
             </div>
             <ResetContinueButton handleResetForm={() => setBankAccountDetails(initialBankAccountDetails)} handleContinueButton={handleContinueButton}/>
         </div>

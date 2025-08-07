@@ -13,6 +13,7 @@ export type InvoiceStatus = "pending" | "overdue" | "paid";
 export interface Invoice {
   nameOfCustomer?: string,
   email: string;
+  customerEmail: string;
   billingAddress?: string;
   invoiceNumber: string;    // matches INV-XXXX pattern
   issueDate: string;        // MM/DD/YYYY
@@ -31,6 +32,7 @@ export interface Invoice {
 
 export const defaultInvoice: Invoice = {
   email: "",
+  customerEmail: "",
   billingAddress: "",
   invoiceNumber: "",
   issueDate: "",

@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 
 export interface Customer {
   email: string;
+  userEmail: string;
   name: string;
   mobileNumber: string;
   accountNumber: string;

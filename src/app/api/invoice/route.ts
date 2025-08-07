@@ -1,13 +1,15 @@
 import Invoice from "@/backend/models/invoice-models/invoices";
 import Customer from "@/backend/models/payment-models/customer";
 import { connectMongoDB } from "@/backend/mongodb";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
-export async function GET(){
+export async function GET(request: NextRequest){
     try {
         await connectMongoDB()
 
-        const invoices = await Invoice.find()
+        const token = request.cookies.get('token')?.value
+
+        const invoices = await Invoice.find({ email: token })
 
         if (!invoices){
             return NextResponse.json({ message: "No invoice data" }, { status: 400 })

@@ -17,6 +17,12 @@ import { getUser } from "@/context/UserContext";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { dashboardRoute } from "@/utils/routeMap";
+import TransactionDetails from "./transaction-details";
+import { transactionContextUse } from "@/context/TransactionContext";
+import VoidTransaction from "./void-transaction";
+import RefundTransaction from "./refund-transaction";
+import ToastNotification from "./toast-notification";
+import TransactionNotification from "./transaction-notification";
 
 interface RouteMap{
     name: string,
@@ -27,6 +33,8 @@ export default function DashboardFrame({children, routeMap}: {children: React.Re
     const { activeNavItem } = getUser()
     const router = useRouter()
 
+    const { transactionNotification, showTransactionDetails, transactionDetails, showTransactionAction } = transactionContextUse()
+    
     const NAV_LIST = [
         <div><RxDashboard className='text-xl' /><p>Dashboard</p></div>, 
         <div><TbUserDollar className="text-xl" /><p>Payments Page</p></div>, 
@@ -61,7 +69,7 @@ export default function DashboardFrame({children, routeMap}: {children: React.Re
         }
     }
     return(
-        <div className="text-black text-sm flex gap-5">
+        <div className="text-black text-sm flex gap-5 relative">
             <div className="relative flex-1 p-5 bg-white space-y-10">
                 <div className="flex w-full justify-center"><Image src="/auth-images/logo.png" alt="Logo" width={150} height={150} /></div>
 
@@ -124,6 +132,19 @@ export default function DashboardFrame({children, routeMap}: {children: React.Re
                 </div>
                 <div className="mt-5 mr-5">{children}</div>           
             </div>
+            { showTransactionDetails && <TransactionDetails {...transactionDetails} /> }
+            { showTransactionAction?.void && <VoidTransaction {...transactionDetails} /> }
+            { showTransactionAction?.refund && <RefundTransaction {...transactionDetails} />}
+            {transactionNotification?.show && (
+                transactionNotification?.status === "success" ? 
+                <div key={transactionNotification?.id}>
+                    <ToastNotification value={<div><TransactionNotification title={`Transaction ${transactionNotification?.action}ed Sucessfully`} desc={`The Transaction has been successfully ${transactionNotification?.action}ed and will not be processed`} /></div> } />
+                </div>
+                :
+                <div key={transactionNotification?.id}>
+                    <ToastNotification value={<div><TransactionNotification failed title={`${transactionNotification?.action}ing Transaction Failed`} desc={`The Transaction could not be ${transactionNotification?.action}ed.`} /></div> } />
+                </div>
+            )} 
         </div>
     )
 }

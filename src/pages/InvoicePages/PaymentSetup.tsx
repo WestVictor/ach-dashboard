@@ -11,7 +11,8 @@ import Oval from "react-loading-icons/dist/esm/components/oval"
 import PaymentSuccessNotification from "@/components/payment-success-notification"
 import { useRouter } from "next/navigation"
 import { dashboardRoute } from "@/utils/routeMap"
-import ToastNotifiction from "@/components/toast-notification"
+import ToastNotification from "@/components/toast-notification"
+import ErrorMessage from "@/components/error-message"
 
 export default function PaymentSetup(){
     const router = useRouter()
@@ -170,15 +171,16 @@ export default function PaymentSetup(){
                         </div>           
                     </div>
                 </div>                
-                <p className="text-red-800 text-xs mt-5">{errorMessage}</p>
+                <ErrorMessage errorMessage={errorMessage} />
             </div>
             <div className="flex gap-3 justify-end mt-5">
                 <div onClick={handleSaveToDraft}><LinearGradient outline>Save as Draft</LinearGradient></div>
                 <div onClick={handleSendInvoice}><LinearGradient>{isLoading ? <Oval height={20} width={20} speed={.5} /> : <div className="flex items-center gap-2"><p>Send Invoice</p><FaArrowRight/></div>}</LinearGradient></div>
             </div> 
             { notificationShow.display && <div>
-                { notificationShow.status == "Success" && <ToastNotifiction 
-                    value={<PaymentSuccessNotification invoice />} />}    
+                { notificationShow.status == "Success" && <ToastNotification 
+                    value={<PaymentSuccessNotification invoice />} 
+                />}   
             </div> }   
         </div>
     )

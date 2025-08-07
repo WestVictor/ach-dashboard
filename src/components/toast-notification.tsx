@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
 import { Bounce, ToastContainer, toast } from 'react-toastify';
 
-export default function ToastNotifiction({ value }: { value: React.ReactNode | string}){
+export default function ToastNotification({ value }: { value: React.ReactNode | string}){
+    window.scrollTo({ top: 0, behavior: "smooth" })
+
     const notify = () => toast(value)
 
     useEffect (() => {
@@ -10,7 +12,7 @@ export default function ToastNotifiction({ value }: { value: React.ReactNode | s
 
     return <ToastContainer
         position="top-right"
-        autoClose={10000}
+        autoClose={5000}
         hideProgressBar={true}
         newestOnTop={false}
         closeOnClick={false}

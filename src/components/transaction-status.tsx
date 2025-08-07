@@ -1,13 +1,14 @@
 "use client"
+import { TransactionStatus as TStatus } from "@/pages/TransactionPages/interface/transaction-interface"
 import { useEffect, useState } from "react"
 
 interface statusCategory {
     name: string
-    status: "pending" | "settled",
+    status: TStatus,
     type?: "payment" | "refund" | "invoice"
 }
 
-export default function TransactionStatus({ name, status, type }: statusCategory){
+export default function TransactionStatusColour({ name, status, type }: statusCategory){
 
     const [ colour, setColour ] = useState<string>()
 

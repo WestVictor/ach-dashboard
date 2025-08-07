@@ -9,15 +9,16 @@ import { formatCurrency, formatDate } from "@/utils/helpers";
 import Image from "next/image";
 import TransactionStatus from "@/components/transaction-status";
 import TransactionTrendChart from "@/components/basic-line-chart";
-import { Customer } from "@/app/api/transactions/customers/route";
+import { Customer } from "@/app/api/transactions/customers/all-fields/route";
 import Link from "next/link";
 import { makePaymentRoute } from "@/utils/routeMap";
+import { TransactionStatus as TStatus } from "../TransactionPages/interface/transaction-interface";
 
 interface Transaction{
     date: string, 
     description: string, 
     amount: number, 
-    status: "pending" | "settled",
+    status: TStatus,
     type: "payment" | "refund" | "invoice"
 }
 
@@ -31,7 +32,8 @@ export default function OverviewPage(){
     const [ transactionInfo, setTransactionInfo ] = useState<Transaction[]>()
     const [ monthlyStats, setMonthlyStats ] = useState<MonthlyStats>({ dateData: [], revenueData: [] })
     const [ customerData, setCustomerData ] = useState<Customer[]>()
-
+    const [ viewAllIndex, setviewAllIndex ] = useState(3)
+    
     const handleDailyStats = async () => {
         try {
             const res = await fetch("/api/transactions/daily-stats")
@@ -145,7 +147,7 @@ export default function OverviewPage(){
                     <div>
                         <div className="flex items-center justify-between">
                            <p className="font-bold">Recent Transactions</p> 
-                           <span className={`underline text-[#009689]`}>View all</span>
+                           <span onClick={() => setviewAllIndex(prev => (prev == transactionInfo?.length) ? 3 : transactionInfo?.length ?? 3)} className="cursor-pointer underline text-[#009689]">{viewAllIndex == transactionInfo?.length ? "View less" : "View more"}</span>
                         </div>
                        <div className="mt-3"> 
                             {transactionInfo && (
@@ -158,7 +160,7 @@ export default function OverviewPage(){
                             )}
 
                             {transactionInfo?.map((item, index) => (
-                                <div>
+                                index < viewAllIndex && <div>
                                     <div className="flex justify-between w-full *:w-full py-3" key={index}> 
                                         <p>{formatDate(item.date)}</p>
                                         <p className="text-xs">{item.description}</p>
@@ -185,7 +187,7 @@ export default function OverviewPage(){
                             <div className="">
                                 <div key={item.imageUrl} className="flex justify-between items-center py-3">
                                     <div className="flex items-center gap-3">
-                                        <Image src={item.imageUrl} alt={item.name} width={50} height={50} className="rounded-full object-cover" style={{ aspectRatio: '1/1' }} />
+                                        <Image src={item.imageUrl ?? ''} alt={item.name} width={50} height={50} className="rounded-full object-cover" style={{ aspectRatio: '1/1' }} />
                                         <p>{item.name}</p>
                                     </div>
                                     <p>{formatCurrency(item.totalSpent)}</p>

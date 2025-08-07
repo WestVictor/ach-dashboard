@@ -1,4 +1,5 @@
 "use client"
+import ErrorMessage from "@/components/error-message"
 import Input from "@/components/input"
 import LinearGradient from "@/components/linear-gradient"
 import ResetContinueButton from "@/components/reset-continue-buttons"
@@ -41,7 +42,7 @@ export default function PaymentDetails() {
                             <textarea name="description" rows={4} maxLength={150} style={{ resize: "none"}} className="border-0 p-2 outline-0 w-full" onChange={(e) => setPaymentDetails((prev: any) => ({...prev, description: e.target.value}))} value={paymentDetails.description}></textarea>
                         </div>           
                     </div> 
-                    <p className="text-red-800 text-xs mt-5">{errorMessage}</p>
+                    <ErrorMessage errorMessage={errorMessage} />
                 </div>
             </div>
             <ResetContinueButton handleResetForm={() => setPaymentDetails({ amount: "", description: "" })} handleContinueButton={handleContinueButton}/>   

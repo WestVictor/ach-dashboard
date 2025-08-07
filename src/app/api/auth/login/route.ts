@@ -24,7 +24,7 @@ export async function POST(req: NextRequest){
         if (passwordIsCorrect){
             (await cookies()).set({
                 name: 'token',
-                value: 'userToken',
+                value: email,
                 httpOnly: true,
                 path: '/',
                 maxAge: 60 * 60 * 24,

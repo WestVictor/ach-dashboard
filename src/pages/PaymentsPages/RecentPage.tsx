@@ -11,8 +11,9 @@ import { formatCurrency, formatDate } from "@/utils/helpers";
 import Link from "next/link";
 import { makePaymentRoute, paymentsPageRoute } from "@/utils/routeMap";
 
-interface Payment{
-    customerEmail: string
+export interface Payment{
+    email: string,
+    customerEmail: string,
     amount: Number
     description?: string,
     status: "Success" | "Failure",

@@ -1,5 +1,6 @@
 "use client"
 import { Customer } from "@/app/api/transactions/customers/all-fields/route"
+import ErrorMessage from "@/components/error-message"
 import Input from "@/components/input"
 import LinearGradient from "@/components/linear-gradient"
 import ResetContinueButton from "@/components/reset-continue-buttons"
@@ -87,7 +88,7 @@ export default function CustomerDetails() {
                     </div>     
                     <Input label="Customer Email" placeholder="Enter Email" labelClassName="text-xs text-stone-400" space className="placeholder:text-black" onChange={(e) => setCustomerDetails((prev: any) => ({...prev, email: e.target.value}))} value={customerDetails.email} />    
                     <Input label="Customer Mobile Number" placeholder="Enter Mobile Number" labelClassName="text-xs text-stone-400" space className="placeholder:text-black" onChange={(e) => setCustomerDetails((prev: any) => ({...prev, mobileNumber: e.target.value}))} value={customerDetails.mobileNumber} />   
-                    <p className="text-red-800 text-xs mt-5">{errorMessage}</p>
+                    <ErrorMessage errorMessage={errorMessage} />
                 </div>
             </div> 
             <ResetContinueButton handleResetForm={() => setCustomerDetails({ name: "", email: "", mobileNumber: ""})} handleContinueButton={handleContinueButton}/>   

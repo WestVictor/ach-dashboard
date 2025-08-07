@@ -14,7 +14,6 @@ export const InvoiceProvider = ({ children }: any) => {
 
     // Data contexts
     const [ customerDetails, setCustomerDetails ] = useState({ name: "", email: "", address: "" })
-    const [ paymentDetails, setPaymentDetails ] = useState({ amount: "", description: "" })
     const [ invoiceList, setInvoiceList ] = useState<Invoice[]>()
     const [ existingInvoiceNumbers, setExistingInvoiceNumbers ] = useState([])
     const [ invoiceData, setInvoiceData ] = useState<Invoice | null>()
@@ -33,7 +32,6 @@ export const InvoiceProvider = ({ children }: any) => {
                                             componentPage, setComponentPage, 
                                             componentIsComplete, setComponentIsComplete,
                                             customerDetails, setCustomerDetails,
-                                            paymentDetails, setPaymentDetails,
                                             invoiceList, setInvoiceList,
                                             existingInvoiceNumbers, setExistingInvoiceNumbers,
                                             invoiceData, setInvoiceData,

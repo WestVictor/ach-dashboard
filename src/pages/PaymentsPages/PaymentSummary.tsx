@@ -1,7 +1,7 @@
 "use client"
 import LinearGradient from "@/components/linear-gradient";
 import PaymentSuccessNotification from "@/components/payment-success-notification";
-import ToastNotifiction from "@/components/toast-notification";
+import ToastNotification from "@/components/toast-notification";
 import { initialBankAccountDetails, paymentContextUse } from "@/context/PaymentContext";
 import { formatCurrency } from "@/utils/helpers";
 import { dashboardRoute } from "@/utils/routeMap";
@@ -106,7 +106,7 @@ export default function PaymentSummary(){
             </div>     
             { notificationShow.display && <div>
                 { notificationShow.status === "Success" && 
-                    <ToastNotifiction value={<PaymentSuccessNotification amount={paymentDetails.amount} name={customerDetails.name} className="absolute -top-40 -right-90" />}
+                    <ToastNotification value={<PaymentSuccessNotification amount={paymentDetails.amount} name={customerDetails.name} className="absolute -top-40 -right-90" />}
                     />
                 }    
             </div>}        

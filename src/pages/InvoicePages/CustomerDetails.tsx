@@ -8,6 +8,7 @@ import { useEffect, useState } from "react"
 import { FaChevronDown, FaChevronUp, FaArrowRight } from "react-icons/fa"
 import { Invoice } from "./interface/invoice-interface"
 import ResetContinueButton from "@/components/reset-continue-buttons"
+import ErrorMessage from "@/components/error-message"
 
 export default function CustomerDetails() {
     const [ customersData, setCustomersData ] = useState<Customer[]>() // From DB
@@ -90,7 +91,7 @@ export default function CustomerDetails() {
                             // setCustomerDetails((prev: any) => ({...prev, address: e.target.value}));
                             setInvoiceData((prev: Invoice) => ({...prev, billingAddress: e.target.value}))
                         }} value={invoiceData?.billingAddress} />   
-                    <p className="text-red-800 text-xs mt-5">{errorMessage}</p>
+                    <ErrorMessage errorMessage={errorMessage} />
                 </div>
             </div>
             <ResetContinueButton handleResetForm={() => setCustomerDetails({ name: "", email: "", address: ""})} handleContinueButton={handleContinueButton} />    

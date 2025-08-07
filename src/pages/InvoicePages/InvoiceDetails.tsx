@@ -6,6 +6,7 @@ import { useEffect, useState } from "react"
 import { FaMinus, FaPlus } from "react-icons/fa"
 import { Invoice, ListItem } from "./interface/invoice-interface"
 import ResetContinueButton from "@/components/reset-continue-buttons"
+import ErrorMessage from "@/components/error-message"
 
 export default function InvoiceDetails(){
     const [ errorMessage, setErrorMessage ] = useState("")
@@ -153,7 +154,7 @@ export default function InvoiceDetails(){
                         </div>                            
                     </div>
                 </div>
-                <p className="text-red-800 text-xs mt-5">{errorMessage}</p>
+                <ErrorMessage errorMessage={errorMessage} />
             </div>
             <ResetContinueButton handleContinueButton={handleContinueButton} handleResetForm={handleResetForm} />
         </div>

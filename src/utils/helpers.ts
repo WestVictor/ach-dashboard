@@ -1,3 +1,4 @@
+import { Customer } from "@/app/api/transactions/customers/all-fields/route";
 import { emailRegex } from "./data";
 
 export function formatCurrency(number: number) {
@@ -16,14 +17,72 @@ export function formatCurrency(number: number) {
     return isNegative ? `-${formattedNumber}` : formattedNumber;
 }
 
-export function formatDate(timestamp: string){
+export function formatDate(timestamp: string | Date, withYear=false){
+    timestamp = timestamp.toLocaleString()
     const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
     const match = timestamp.match(/^(\d{4})-(\d{2})-(\d{2})/);
 
     if (match) {
         const [_, year, month, day] = match;
-        return `${months[+month - 1].slice(0,3)} ${day}`
+        return withYear ? `${months[+month - 1]} ${day}, ${year}` : `${months[+month - 1].slice(0,3)} ${day}`
     } 
     return timestamp
 }
+
+export function formatTime(timestamp: string | Date): string {
+  const date = new Date(timestamp);
+  const hours = date.getHours();
+  const minutes = date.getMinutes();
+  const ampm = hours >= 12 ? 'PM' : 'AM';
+
+  const formattedHours = hours % 12 || 12;
+  const formattedMinutes = minutes.toString().padStart(2, '0');
+
+  return `${formattedHours}:${formattedMinutes} ${ampm}`;
+}
+
+export function maskAccountInfo(input: string | number): string {
+  const str = input.toString();
+
+  return str.replace(/\d{5,}/g, (match) => {
+    return '****' + match.slice(-4);
+  });
+}
+
+
+export const handleCustomerEmailToName = (email: string, customerDetails: Customer[]): string | undefined => {
+    const match = customerDetails?.find((item: Customer) => item.email === email)
+    return match?.name
+}
+
+export const handleCustomerEmailToBankInfo = (email: string, customerDetails: Customer[]): string | undefined => {
+    const match = customerDetails?.find((item: Customer) => item.email === email)
+    return match?.bankName
+}
+
+export const handleDateRange = (startDate: Date, endDate: Date, target: Date): boolean => {
+  const startDateTimeInSeconds = new Date(formatDateString(startDate)).getTime()
+  const endDateTimeInSeconds = new Date(formatDateString(endDate)).getTime()
+  
+  const targetTime = target.toString().match(/\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])/)
+  if (targetTime === null) return false
+
+  const targetTimeInSeconds = new Date(formatDateString(new Date(targetTime[0]))).getTime()
+
+  if (startDateTimeInSeconds === endDateTimeInSeconds){
+    if (startDateTimeInSeconds === targetTimeInSeconds){
+      return true
+    } 
+    return false
+  } 
+  
+  if (startDateTimeInSeconds <= targetTimeInSeconds && endDateTimeInSeconds >= targetTimeInSeconds){
+    return true
+  }
+
+  return false
+}
+
+export const formatDateString = (date: Date) => `${date.getFullYear()}-${date.getMonth() + 1 < 10 ? '0' : ''}${date.getMonth() + 1}-${date.getDate() < 10 ? '0' : ''}${date.getDate()}`
+export const formatDateStringUS = (date: Date) => `${date.getMonth() + 1 < 10 ? '0' : ''}${date.getMonth() + 1}/${date.getDate() < 10 ? '0' : ''}${date.getDate()}/${date.getFullYear()}`

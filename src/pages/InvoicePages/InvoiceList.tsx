@@ -13,6 +13,19 @@ import { invoiceContextUse } from "@/context/InvoiceContext";
 import { themeColour } from "@/utils/data";
 import { MdCheckBox, MdCheckBoxOutlineBlank } from "react-icons/md";
 
+const itemStatusColour = (value: InvoiceStatus, bg?: boolean) =>{
+    switch (value) {
+        case "pending":
+            return bg ? "#FAB02014" : "#FAB020"
+        case "paid":
+            return bg ? "#037B3F14" : "#037B3F"
+        case "overdue":
+            return bg ? "#da222e14" : "#da222e"
+        default:
+            return "#000"
+    }
+}
+
 export default function InvoiceList(){
     const { invoiceList, setInvoiceList } = invoiceContextUse()
     
@@ -41,18 +54,7 @@ export default function InvoiceList(){
         handleInvoiceDisplay()
     }, [])
 
-    const itemStatusColour = (value: InvoiceStatus, bg?: boolean) =>{
-        switch (value) {
-            case "pending":
-                return bg ? "#FAB02014" : "#FAB020"
-            case "paid":
-                return bg ? "#037B3F14" : "#037B3F"
-            case "overdue":
-                return bg ? "#D92D2014" : "#D92D20"
-            default:
-                return "#000"
-        }
-    }
+
 
     const handleSearchList = (search: string) => {
         setInvoiceListDisplay(() => [...invoiceList].filter(item => {
@@ -98,7 +100,7 @@ export default function InvoiceList(){
             <div>
                 <div className="flex items-center justify-between">
                     <div className="space-y-2">
-                        <h2 className="font-semibold text-2xl">Invoice Management</h2>
+                        <h2 className="font-semibold text-xl">Invoice Management</h2>
                         <p className="text-stone-400 text-sm">Create, manage, and track your invoices effortlessly.</p>
                     </div>     
                     <Link href={createInvoiceRoute}><LinearGradient className="w-fit gap-2"><p>Create a New Invoice</p><FaPlus /></LinearGradient></Link>               
@@ -167,7 +169,7 @@ export default function InvoiceList(){
                         </div>
                         {invoiceListDisplay?.map((item: any, index: number) => {
                             return (
-                                <div key={item.email} className={`flex justify-between p-3 *:w-40`} style={{ backgroundColor: ( index % 2 !== 0) ? "#f5f5f4" : "white" }}>
+                                <div key={item._id} className={`flex justify-between p-3 *:w-40`} style={{ backgroundColor: ( index % 2 !== 0) ? "#f5f5f4" : "white" }}>
                                     <p>{item.invoiceNumber}</p>
                                     <p>{item.nameOfCustomer}</p>
                                     <div className="flex items-center justify-start">

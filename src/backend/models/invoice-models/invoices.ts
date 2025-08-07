@@ -6,6 +6,10 @@ const invoiceSchema = new mongoose.Schema({
         type: String,
         required: true
     },
+    customerEmail: {
+        type: String,
+        required: true
+    },
     billingAddress: String,
     invoiceNumber: {
         type: String,
