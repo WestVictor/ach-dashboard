@@ -52,6 +52,10 @@ export default function RefundTransaction(props: Transaction){
                 } else {
                     setTransactionNotification({ show: true, status: "fail", id: Date.now(), action: "refund" })
                 }
+
+                setTimeout(() => {
+                    setTransactionNotification((prev: any) => ({ ...prev, show: false }))
+                }, 5000)
             } catch (error) {
                 console.log(error)
                 setTransactionNotification({ show: true, status: "fail", id: Date.now(), action: "refund" })

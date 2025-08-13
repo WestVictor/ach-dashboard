@@ -10,26 +10,20 @@ export default async function middleware(request: NextRequest) {
     const otpAccess = request.cookies.get('otp-access')?.value
     const createAccess = request.cookies.get('create-access')?.value
 
-
     // Public pages
     const publicRoutes = ['/auth/login', '/auth/register', '/auth/login/forgot-password']
-    if (publicRoutes.some(route => route === pathname)){
-        return NextResponse.next()
-    }
+    if (publicRoutes.some(route => route === pathname)) return NextResponse.next()
 
     // Protected pages
     const protectedRoutes = [dashboardRoute, paymentsPageRoute]
     const isProtected = protectedRoutes.some(route => pathname.startsWith(route))
-    if (isProtected && !token){
-        return NextResponse.redirect(new URL("/auth/login", request.url))
-    }
+    if (isProtected && !token) return NextResponse.redirect(new URL("/auth/login", request.url))
 
     // Guarded pages
     const guardedRoutes = ["/auth/register/verify-otp", "/auth/login/create-password"]
     if (guardedRoutes.some(route => route === pathname)){
-        if (otpAccess || createAccess){
-            return NextResponse.next()
-        }
+        if (otpAccess || createAccess) return NextResponse.next()
+        
         return NextResponse.redirect(new URL("/auth/register", request.url))
     }
 

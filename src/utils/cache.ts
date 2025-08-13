@@ -1,19 +1,24 @@
 export function setCache(key: string, value: any, ttlMinutes: number) {
+  if (typeof window == "undefined") return
+
   const now = new Date();
   const item = {
     value,
     expiry: now.getTime() + ttlMinutes * 60 * 1000,
   };
-  localStorage.setItem(key, JSON.stringify(item));
+  sessionStorage.setItem(key, JSON.stringify(item));
 }
 
 export function getCache(key: string) {
-  const itemStr = localStorage.getItem(key);
+  if (typeof window == "undefined") return null
+  
+  const itemStr = sessionStorage.getItem(key);
   if (!itemStr) return null;
+  
   const item = JSON.parse(itemStr);
   const now = new Date();
   if (now.getTime() > item.expiry) {
-    localStorage.removeItem(key);
+    sessionStorage.removeItem(key);
     return null;
   }
   return item.value;

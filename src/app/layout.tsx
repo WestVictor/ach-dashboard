@@ -6,6 +6,7 @@ import { UserProvider } from "@/context/UserContext";
 import { PaymentProvider } from "@/context/PaymentContext";
 import { InvoiceProvider } from "@/context/InvoiceContext";
 import { TransactionProvider } from "@/context/TransactionContext";
+import { CustomerProvider } from "@/context/CustomerContext";
 
 const poppinsSans = Poppins({
   variable: "--font-poppins",
@@ -34,7 +35,9 @@ export default function RootLayout({
             <PaymentProvider>
               <InvoiceProvider>
                 <TransactionProvider>
-                  {children}
+                  <CustomerProvider>
+                    {children}
+                  </CustomerProvider>
                 </TransactionProvider>
               </InvoiceProvider>
             </PaymentProvider>

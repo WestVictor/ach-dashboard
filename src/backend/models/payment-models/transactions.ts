@@ -32,11 +32,8 @@ const transactionSchema = new mongoose.Schema({
   type: {
     type: String,
     enum: ["payment", "refund", "invoice"],
-    required: true
+    required: true,
   },
-  
-  createdAt: { type: Date, default: Date.now },
-  updatedAt: { type: Date, default: Date.now, immutable: true },
 }, { timestamps: true })
 
 const Transaction = mongoose.models.Transaction || mongoose.model("Transaction", transactionSchema)

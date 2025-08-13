@@ -13,6 +13,10 @@ const customerSchema = new mongoose.Schema({
         type: String,
         required: true
     },
+    customerID: {
+        type: String,
+        required: true
+    },
     mobileNumber: {
         type: String,
         required: true
@@ -23,7 +27,11 @@ const customerSchema = new mongoose.Schema({
     },
     accountType: {
         type: String,
-        enum: ["Savings", "Current"] as const,
+        enum: ["Savings", "Checking"] as const,
+        required: true
+    },
+    routingNumber: {
+        type: String,
         required: true
     },
     bankName: {
@@ -38,8 +46,21 @@ const customerSchema = new mongoose.Schema({
         type: Number,
         required: true
     },
-    createdAt: { type: Date, default: Date.now },
-    updatedAt: { type: Date, default: Date.now, immutable: true },
+    status: {
+        type: String,
+        enum: ["validated", "pending", "failed"] as const,
+        required: true
+    },
+    verificationStatus: {
+        type: String,
+        enum: ["verified", "not-verified"] as const,
+        required: true
+    },
+    verificationDate: {
+        type: Date,
+        default: Date.now,
+        required: true
+    }
 })
 
 const Customer = mongoose.models.Customer || mongoose.model("Customer", customerSchema)

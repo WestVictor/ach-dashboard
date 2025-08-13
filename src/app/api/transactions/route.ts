@@ -8,7 +8,7 @@ export async function GET(request: NextRequest){
     try {
         await connectMongoDB()
         
-        const emailToken = request.cookies.get('token')?.value
+        const emailToken = request.cookies.get('token')?.value || ""
 
         let transactions = await Transaction.find({ email: emailToken }).sort({ date: -1 })
 

@@ -1,11 +1,10 @@
 "use client"
-import { Customer } from "@/app/api/transactions/customers/all-fields/route"
+import { Customer } from "@/pages/CustomerPages/interface/customer-interface";
 import Input from "@/components/input"
-import LinearGradient from "@/components/linear-gradient"
 import { invoiceContextUse } from "@/context/InvoiceContext"
 import { emailRegex, themeColour } from "@/utils/data"
 import { useEffect, useState } from "react"
-import { FaChevronDown, FaChevronUp, FaArrowRight } from "react-icons/fa"
+import { FaChevronDown, FaChevronUp } from "react-icons/fa"
 import { Invoice } from "./interface/invoice-interface"
 import ResetContinueButton from "@/components/reset-continue-buttons"
 import ErrorMessage from "@/components/error-message"
@@ -19,7 +18,7 @@ export default function CustomerDetails() {
 
     const fetchCustomers = async () => {
         try {
-            const res = await fetch("/api/transactions/customers/all-fields")
+            const res = await fetch("/api/transactions/customers")
             const data = await res.json()
             
             if (res.ok){

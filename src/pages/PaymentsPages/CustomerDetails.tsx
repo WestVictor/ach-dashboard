@@ -1,11 +1,10 @@
 "use client"
-import { Customer } from "@/app/api/transactions/customers/all-fields/route"
+import { Customer } from "@/pages/CustomerPages/interface/customer-interface";
 import ErrorMessage from "@/components/error-message"
 import Input from "@/components/input"
-import LinearGradient from "@/components/linear-gradient"
 import ResetContinueButton from "@/components/reset-continue-buttons"
 import { paymentContextUse } from "@/context/PaymentContext"
-import { emailRegex, numberRegex, themeColour } from "@/utils/data"
+import { emailRegex, mobileNumberRegex, themeColour } from "@/utils/data"
 import { useEffect, useState } from "react"
 import { FaChevronDown, FaChevronUp, FaArrowRight } from "react-icons/fa"
 
@@ -18,7 +17,7 @@ export default function CustomerDetails() {
 
     const fetchCustomers = async () => {
         try {
-            const res = await fetch("/api/transactions/customers/all-fields")
+            const res = await fetch("/api/transactions/customers")
             const data = await res.json()
             
             if (res.ok){
@@ -48,7 +47,7 @@ export default function CustomerDetails() {
         if (!emailRegex.test(customerDetails.email) && customerDetails.email !== ""){
             setErrorMessage("Input a valid email")
         } 
-        else if (!numberRegex.test(customerDetails.mobileNumber) && customerDetails.mobileNumber !== ""){
+        else if (!mobileNumberRegex.test(customerDetails.mobileNumber) && customerDetails.mobileNumber !== ""){
             setErrorMessage("Must be a valid mobile number")
         } 
         else {
@@ -57,7 +56,7 @@ export default function CustomerDetails() {
     }, [customerDetails.email, customerDetails.mobileNumber])
 
     const handleContinueButton = () => {
-        if (customerDetails.email === "" || customerDetails.mobileNumber === "" || !emailRegex.test(customerDetails.email) || !numberRegex.test(customerDetails.mobileNumber)){
+        if (customerDetails.email === "" || customerDetails.mobileNumber === "" || !emailRegex.test(customerDetails.email) || !mobileNumberRegex.test(customerDetails.mobileNumber)){
             setErrorMessage("All fields must be completed before proceeding")
         } else {
             setComponentPage(1)
@@ -93,6 +92,5 @@ export default function CustomerDetails() {
             </div> 
             <ResetContinueButton handleResetForm={() => setCustomerDetails({ name: "", email: "", mobileNumber: ""})} handleContinueButton={handleContinueButton}/>   
         </div>
-
     )
 }

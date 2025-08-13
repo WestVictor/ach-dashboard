@@ -20,8 +20,7 @@ const dailyStatsSchema = new mongoose.Schema({
   revenue: {
     type: Number,
     required: true
-  },
-  createdAt: { type: Date, default: Date.now },
+  }
 })
 
 const DailyStats = mongoose.models.DailyStats || mongoose.model("DailyStats", dailyStatsSchema)

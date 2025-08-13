@@ -23,6 +23,8 @@ import VoidTransaction from "./void-transaction";
 import RefundTransaction from "./refund-transaction";
 import ToastNotification from "./toast-notification";
 import TransactionNotification from "./transaction-notification";
+import { customerContextUse } from "@/context/CustomerContext";
+import CustomerDetailsModal from "./customer-details-modal";
 
 interface RouteMap{
     name: string,
@@ -34,6 +36,7 @@ export default function DashboardFrame({children, routeMap}: {children: React.Re
     const router = useRouter()
 
     const { transactionNotification, showTransactionDetails, transactionDetails, showTransactionAction } = transactionContextUse()
+    const { customerDetails, showCustomerDetails, customerNotification } = customerContextUse()
     
     const NAV_LIST = [
         <div><RxDashboard className='text-xl' /><p>Dashboard</p></div>, 
@@ -84,7 +87,7 @@ export default function DashboardFrame({children, routeMap}: {children: React.Re
                         {activeNavItem === index ? (
                             <LinearGradient>{item}</LinearGradient>
                         ) : (
-                            <div className="hover:text-[#009689]">{item}</div>
+                            <div className="hover:text-[#009689] whitespace-nowrap">{item}</div>
                         )}
                         </Link>
                     ))}
@@ -145,6 +148,17 @@ export default function DashboardFrame({children, routeMap}: {children: React.Re
                     <ToastNotification value={<div><TransactionNotification failed title={`${transactionNotification?.action}ing Transaction Failed`} desc={`The Transaction could not be ${transactionNotification?.action}ed.`} /></div> } />
                 </div>
             )} 
+            { showCustomerDetails && <CustomerDetailsModal {...customerDetails} />}
+            { (customerNotification?.show && customerNotification?.action === "edit") && (
+                <div key={customerNotification?.id}>
+                    <ToastNotification value={<div><TransactionNotification title="Updated Sucessfully" desc="Customer Details Updated Successfully" /></div> } />
+                </div>
+            )}
+            { (customerNotification?.show && customerNotification?.action === "remove") && (
+                <div key={customerNotification?.id}>
+                    <ToastNotification value={<div><TransactionNotification title="Sucessfully Removed" desc={`${customerDetails.name} has been removed successfully.`} /></div> } />
+                </div>
+            )}
         </div>
     )
 }

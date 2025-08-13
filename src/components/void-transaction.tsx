@@ -6,8 +6,6 @@ import LinearGradient from "./linear-gradient";
 import { AiOutlineExclamationCircle } from "react-icons/ai";
 import { useState } from "react";
 import ErrorMessage from "./error-message";
-import TransactionNotification from "./transaction-notification";
-import ToastNotification from "./toast-notification";
 
 type Action = "refund" | "void"
 export const voidReasons = ["Incorrect Payment Amount", "Customer Request", "Fraudulent Transaction"] 
@@ -16,7 +14,7 @@ export type voidReasonsType = typeof voidReasons[number]
 export default function VoidTransaction(props: Transaction){
     window.scrollTo({ top: 0, behavior: "smooth" });
 
-    const { transactionNotification, setTransactionNotification, setShowTransactionAction, setShowTransactionDetails }  = transactionContextUse()
+    const { setTransactionNotification, setShowTransactionAction, setShowTransactionDetails }  = transactionContextUse()
 
     const [ voidDetails, setVoidDetails ] = useState<{ reason: voidReasonsType, description: string}>()
     const [ errorMessage, setErrorMessage ] = useState("")
@@ -55,6 +53,10 @@ export default function VoidTransaction(props: Transaction){
                 } else {
                     setTransactionNotification({ show: true, status: "success", id: Date.now(), action: "void" })
                 }
+                
+                setTimeout(() => {
+                    setTransactionNotification((prev: any) => ({ ...prev, show: false }))
+                }, 5000)
             } catch (error) {
                 console.log(error)
                 setTransactionNotification({ show: true, status: "success", id: Date.now(), action: "void" })

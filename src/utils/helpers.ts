@@ -1,5 +1,4 @@
-import { Customer } from "@/app/api/transactions/customers/all-fields/route";
-import { emailRegex } from "./data";
+import { Customer } from "@/pages/CustomerPages/interface/customer-interface";;
 
 export function formatCurrency(number: number) {
     const isNegative = number < 0;
@@ -10,8 +9,8 @@ export function formatCurrency(number: number) {
     const formattedNumber = new Intl.NumberFormat('en-US', {
         style: 'currency',
         currency: 'USD',
-        // minimumFractionDigits: 2,
-        // maximumFractionDigits: 2
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
     }).format(absoluteNumber);
     
     return isNegative ? `-${formattedNumber}` : formattedNumber;
@@ -46,7 +45,7 @@ export function maskAccountInfo(input: string | number): string {
   const str = input.toString();
 
   return str.replace(/\d{5,}/g, (match) => {
-    return '****' + match.slice(-4);
+    return 'XXXX' + "-" + match.slice(-4);
   });
 }
 

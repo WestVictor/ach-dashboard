@@ -1,5 +1,4 @@
 "use client"
-import { Customer } from "@/app/api/transactions/customers/all-fields/route";
 import { Invoice, ListItem } from "@/pages/InvoicePages/interface/invoice-interface";
 import { getCache } from "@/utils/cache";
 import { createContext, useContext, useEffect, useState } from "react";

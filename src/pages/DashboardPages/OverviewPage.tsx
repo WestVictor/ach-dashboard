@@ -9,7 +9,7 @@ import { formatCurrency, formatDate } from "@/utils/helpers";
 import Image from "next/image";
 import TransactionStatus from "@/components/transaction-status";
 import TransactionTrendChart from "@/components/basic-line-chart";
-import { Customer } from "@/app/api/transactions/customers/all-fields/route";
+import { Customer } from "@/pages/CustomerPages/interface/customer-interface";;
 import Link from "next/link";
 import { makePaymentRoute } from "@/utils/routeMap";
 import { TransactionStatus as TStatus } from "../TransactionPages/interface/transaction-interface";
