@@ -14,16 +14,33 @@ const CustomSwitch = styled(Switch)(({ theme }) => ({
   },
 }));
 
-export default function SwitchButton() {
-  const [checked, setChecked] = React.useState(true);
+
+interface SwitchButtonProps {
+  checked?: boolean;                  
+  defaultChecked?: boolean;           
+  onChange?: (checked: boolean) => void;
+}
+
+export default function SwitchButton({
+  checked,
+  defaultChecked = false,
+  onChange,
+}: SwitchButtonProps) {
+  const [internalChecked, setInternalChecked] = React.useState(defaultChecked);
+
+  const isControlled = checked !== undefined;
+  const value = isControlled ? checked : internalChecked;
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setChecked(event.target.checked);
+    if (!isControlled) {
+      setInternalChecked(event.target.checked);
+    }
+    onChange?.(event.target.checked);
   };
 
   return (
     <CustomSwitch
-      checked={checked}
+      checked={value}
       onChange={handleChange}
     />
   );

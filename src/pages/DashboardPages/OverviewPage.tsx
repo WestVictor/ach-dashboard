@@ -11,7 +11,7 @@ import TransactionStatus from "@/components/transaction-status";
 import TransactionTrendChart from "@/components/basic-line-chart";
 import { Customer } from "@/pages/CustomerPages/interface/customer-interface";;
 import Link from "next/link";
-import { makePaymentRoute } from "@/utils/routeMap";
+import { createInvoiceRoute, makePaymentRoute } from "@/utils/routeMap";
 import { TransactionStatus as TStatus } from "../TransactionPages/interface/transaction-interface";
 
 interface Transaction{
@@ -110,10 +110,12 @@ export default function OverviewPage(){
                             </LinearGradient>                        
                         </Link>
 
-                        <LinearGradient outline>
-                            <p>Create invoice</p>
-                            <FaPlus />    
-                        </LinearGradient>                        
+                        <Link href={createInvoiceRoute}>
+                            <LinearGradient outline>
+                                <p>Create invoice</p>
+                                <FaPlus />    
+                            </LinearGradient>     
+                        </Link>                   
                     </div>
                 </div>
                 <div className="flex gap-10 mt-5 *:bg-white *:relative *:flex-1 *:p-5 *:rounded-lg">

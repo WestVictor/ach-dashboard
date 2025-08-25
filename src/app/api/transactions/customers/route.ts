@@ -6,7 +6,8 @@ export async function GET(request: NextRequest) {
     try {
         await connectMongoDB()
 
-        const emailToken = request.cookies.get('token')?.value || ""
+        const emailToken = request.cookies.get('token')?.value
+        if (!emailToken) return NextResponse.json({ message: "User email not found" }, { status: 400 })
 
         const customers = await Customer.find({ userEmail: emailToken }).sort({ totalSpent: -1 })
 
@@ -25,7 +26,8 @@ export async function PUT(request: NextRequest){
     try {
         await connectMongoDB()
 
-        const emailToken = request.cookies.get('token')?.value || ""
+        const emailToken = request.cookies.get('token')?.value
+        if (!emailToken) return NextResponse.json({ message: "User email not found" }, { status: 400 })
         const data = await request.json()
 
         const { previousEmail, ...newData } = data
@@ -42,7 +44,8 @@ export async function DELETE(request: NextRequest){
     try {
         await connectMongoDB()
 
-        const emailToken = request.cookies.get('token')?.value || ""
+        const emailToken = request.cookies.get('token')?.value
+        if (!emailToken) return NextResponse.json({ message: "User email not found" }, { status: 400 })
         const customerEmail = await request.json()
 
         await Customer.deleteOne({ userEmail: emailToken, email: customerEmail })

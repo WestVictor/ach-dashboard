@@ -7,7 +7,8 @@ export async function GET(request: NextRequest) {
     try {
         await connectMongoDB()
         
-        const emailToken = request.cookies.get('token')?.value || ""
+        const emailToken = request.cookies.get('token')?.value
+        if (!emailToken) return NextResponse.json({ message: "User email not found" }, { status: 400 })
         const customerEmail = request.nextUrl.searchParams.get("email")
 
         const tokenArray = await PaymentToken.find({ email: emailToken, customerEmail })
@@ -33,7 +34,8 @@ export async function POST(request: NextRequest) {
     try {
         await connectMongoDB()
         
-        const emailToken = request.cookies.get('token')?.value || ""
+        const emailToken = request.cookies.get('token')?.value
+        if (!emailToken) return NextResponse.json({ message: "User email not found" }, { status: 400 })
         const customerEmail = await request.json()
 
         await PaymentToken.updateOne({ email: emailToken, customerEmail }, { tokenID: await encryptData(generateToken()) })

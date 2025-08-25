@@ -45,7 +45,7 @@ export default function PaymentDetails() {
                     <ErrorMessage errorMessage={errorMessage} />
                 </div>
             </div>
-            <ResetContinueButton handleResetForm={() => setPaymentDetails({ amount: "", description: "" })} handleContinueButton={handleContinueButton}/>   
+            <ResetContinueButton handleResetFormButton={() => setPaymentDetails({ amount: "", description: "" })} handleContinueButton={handleContinueButton}/>   
         </div>
 
     )

@@ -11,10 +11,11 @@ import { emailRegex, mobileNumberRegex, accountNumberRegex } from "@/utils/data"
 import ErrorMessage from "@/components/error-message";
 import Oval from "react-loading-icons/dist/esm/components/oval";
 import { customerContextUse } from "@/context/CustomerContext";
+import { formatDate } from "@/utils/helpers";
 
 export default function EditCustomerDetails(props: Customer){
     const router = useRouter()
-    const { setCustomerNotification } = customerContextUse()
+    const { setCustomerNotification, setTrackActivity } = customerContextUse()
 
     const [ customerDetailEdit, setCustomerDetailEdit ] = useState({
         name: props.name,
@@ -65,10 +66,11 @@ export default function EditCustomerDetails(props: Customer){
             if (res.ok){
                 router.push(customerPageRoute) 
                 setCustomerNotification({ show: true, id: data.email, action: "edit" })
+                setTrackActivity({ email: props.email, activity: 'Customer Details edited' })
             } else {
                 setErrorMessage("There was an error. Try again later.")
+                setTrackActivity({ email: props.email, activity: "Customer edit failed" })
             }
-
             setIsLoading(false)
         } catch (error) {
             console.log(error)

@@ -53,8 +53,8 @@ export interface InvoiceStats {
     totalOverdue: number;
 }
 
-export const paymentMethodOptions = ["Bank transfer", "Credit card", "Debit card"]
-export const billingCycleOptions = ["Daily", "Weekly", "Biweekly", "Monthly", "Bimonthly"]
+export const paymentMethodOptions = ["Bank transfer", "Credit card", "Debit card"] as const
+export const billingCycleOptions = ["Daily", "Weekly", "Biweekly", "Monthly", "Bimonthly"] as const
 
 export interface FilterCategories {
   all: boolean;

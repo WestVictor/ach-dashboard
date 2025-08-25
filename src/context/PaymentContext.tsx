@@ -1,18 +1,8 @@
 "use client"
+import { bankAccountInterface } from "@/pages/PaymentsPages/interfaces/bank-account-interface";
 import { createContext, useContext, useState } from "react";
 
 const PaymentContext = createContext<any>(null)
-
-export type AccountType = "Savings" | "Checking"
-
-interface bankAccountInterface {
-    accountName: string, 
-    bankName: string, 
-    accountNumber: string, 
-    accountType: AccountType,
-    saveCustomer: boolean,
-    confirmInput: boolean   
-}
 
 export const initialBankAccountDetails: bankAccountInterface = {
     accountName: "",

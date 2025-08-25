@@ -90,7 +90,7 @@ export default function CustomerDetails() {
                     <ErrorMessage errorMessage={errorMessage} />
                 </div>
             </div> 
-            <ResetContinueButton handleResetForm={() => setCustomerDetails({ name: "", email: "", mobileNumber: ""})} handleContinueButton={handleContinueButton}/>   
+            <ResetContinueButton handleResetFormButton={() => setCustomerDetails({ name: "", email: "", mobileNumber: ""})} handleContinueButton={handleContinueButton}/>   
         </div>
     )
 }

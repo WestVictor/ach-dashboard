@@ -25,6 +25,7 @@ import ToastNotification from "./toast-notification";
 import TransactionNotification from "./transaction-notification";
 import { customerContextUse } from "@/context/CustomerContext";
 import CustomerDetailsModal from "./customer-details-modal";
+import { formatCurrency } from "@/utils/helpers";
 
 interface RouteMap{
     name: string,
@@ -36,7 +37,7 @@ export default function DashboardFrame({children, routeMap}: {children: React.Re
     const router = useRouter()
 
     const { transactionNotification, showTransactionDetails, transactionDetails, showTransactionAction } = transactionContextUse()
-    const { customerDetails, showCustomerDetails, customerNotification } = customerContextUse()
+    const { addNewCustomerDetails, customerDetails, showCustomerDetails, customerNotification, paymentDetails } = customerContextUse()
     
     const NAV_LIST = [
         <div><RxDashboard className='text-xl' /><p>Dashboard</p></div>, 
@@ -73,7 +74,7 @@ export default function DashboardFrame({children, routeMap}: {children: React.Re
     }
     return(
         <div className="text-black text-sm flex gap-5 relative">
-            <div className="relative flex-1 p-5 bg-white space-y-10">
+            <div className="sticky top-0 h-screen flex-1 p-5 bg-white space-y-10">
                 <div className="flex w-full justify-center"><Image src="/auth-images/logo.png" alt="Logo" width={150} height={150} /></div>
 
                 <div className="absolute top-7 -right-3 font-bold p-1 bg-white border border-gray-300 rounded-full flex items-center justify-center cursor-pointer"><IoChevronBackOutline className="text-sm" /></div>
@@ -159,6 +160,16 @@ export default function DashboardFrame({children, routeMap}: {children: React.Re
                     <ToastNotification value={<div><TransactionNotification title="Sucessfully Removed" desc={`${customerDetails.name} has been removed successfully.`} /></div> } />
                 </div>
             )}
+            { (customerNotification?.show && customerNotification?.action === "initiate-payment") && (
+                <div key={customerNotification?.id}>
+                    <ToastNotification value={<div><TransactionNotification title="Sent Successfully" desc={`Payment of ${formatCurrency(paymentDetails?.amount)} has been sent successfully to ${customerDetails.name}.`} /></div> } />
+                </div>
+            )}   
+            { (customerNotification?.show && customerNotification?.action === "add-customer") && (
+                <div key={customerNotification?.id}>
+                    <ToastNotification value={<div><TransactionNotification title="Customer Added Successfully" desc={`${addNewCustomerDetails?.name} has been added to the list.`} /></div> } />
+                </div>
+            )}          
         </div>
     )
 }

@@ -9,15 +9,16 @@ export async function POST(request: NextRequest) {
         const res = await validateCustomer(data)
 
         await connectMongoDB()
-        const emailToken = request.cookies.get('token')?.value || ""
+        const emailToken = request.cookies.get('token')?.value
+        if (!emailToken) return NextResponse.json({ message: "User email not found" }, { status: 400 })
 
         if (res === 0) {
-            await Customer.updateOne({ userEmail: emailToken, email: data.email }, { verificationStatus: 'verified', verificationDate: new Date() })
+            await Customer.updateOne({ userEmail: emailToken, email: data.email }, { verificationStatus: 'validated', verificationDate: new Date() })
             return NextResponse.json({ message: "SUCCESS" }, { status: 200 })
         }
 
         if (res === 1){
-            await Customer.updateOne({ userEmail: emailToken, email: data.email }, { verificationStatus: 'not-verified', verificationDate: new Date() })
+            await Customer.updateOne({ userEmail: emailToken, email: data.email }, { verificationStatus: 'failed', verificationDate: new Date() })
             return NextResponse.json({ message: "FAILED" }, { status: 400 })
         }
 

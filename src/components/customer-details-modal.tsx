@@ -9,7 +9,7 @@ import CustomerRecentActivities from "./customer-payment-activities";
 import { useEffect } from "react";
 
 export default function CustomerDetailsModal(props: Customer){
-    const { detailsComponentPage, setDetailsComponentPage, setShowCustomerDetails, paymentTokens, setPaymentTokens } = customerContextUse()
+    const { detailsComponentPage, setDetailsComponentPage, setShowCustomerDetails, paymentTokens, setPaymentTokens, activitiesList, setActivitiesList } = customerContextUse()
     
     const handleGetTokens = async () => {
         try {
@@ -23,9 +23,12 @@ export default function CustomerDetailsModal(props: Customer){
             console.log(error)
         }
     }
+
+
     useEffect(() => {
         handleGetTokens()
     }, [])
+
     const HEADERS = ["Customer Information", "Bank Details", "Payment Tokens", "Recent Activities"]
 
     return(

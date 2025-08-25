@@ -2,7 +2,7 @@
 
 import DashboardFrame from "@/components/dashboard-frame";
 import { Customer, CustomerStatus } from "./interface/customer-interface";
-import { customerPageRoute } from "@/utils/routeMap";
+import { addNewCustomerRoute, customerPageRoute } from "@/utils/routeMap";
 import Link from "next/link";
 import LinearGradient from "@/components/linear-gradient";
 import { FaPlus, FaSearch } from "react-icons/fa";
@@ -32,7 +32,8 @@ export default function CustomerList(){
 
     const [ showFilterMenu, setShowFilterMenu ] = useState(false)
     const [ customerDataDisplay, setCustomerDataDisplay ] = useState<Customer[]>()
-
+    const [ isLoading, setIsLoading ] = useState(false)
+    
     const handleFetchCustomerData = async () => {
         try {
             const res = await fetch("/api/transactions/customers")
@@ -70,7 +71,7 @@ export default function CustomerList(){
                 <div className="space-y-2">
                     <h2 className="font-semibold text-xl">Customer Management</h2>
                 </div>     
-                <Link href="#"><LinearGradient className="w-fit gap-2"><p>Add New Customer</p><FaPlus /></LinearGradient></Link>               
+                <Link href={addNewCustomerRoute}><LinearGradient className="w-fit gap-2"><p>Add New Customer</p><FaPlus /></LinearGradient></Link>               
             </div>
             <div className="mt-10 flex justify-between items-center">
                 <h2>Customer List</h2>
@@ -102,16 +103,16 @@ export default function CustomerList(){
                             <p>{maskAccountInfo(item.accountNumber ?? '')}</p>
                             <div className="flex items-center justify-start">
                                 <div style={{
-                                    backgroundColor: itemStatusColour(item.status, true),
-                                    color: itemStatusColour(item.status),
-                                }} className={`rounded-full flex items-center justify-center px-3`}>{`${item.status[0].toUpperCase()}${item.status.slice(1)}`}</div>
+                                    backgroundColor: itemStatusColour(item.verificationStatus, true),
+                                    color: itemStatusColour(item.verificationStatus),
+                                }} className={`rounded-full flex items-center justify-center px-3`}>{`${item.verificationStatus[0].toUpperCase()}${item.verificationStatus.slice(1)}`}</div>
                             </div>
                             <p className='capitalize'>{formatDate(item.updatedAt ?? '', true)}</p>
                             <div onClick={() => handleShowDetails(item)} className="cursor-pointer"><BsThreeDotsVertical /></div>
                         </div>
                     )
                 })}
-                {customerDataDisplay?.length == 0 && <div className='flex justify-center mt-5'>No available customer</div>}
+                {!customerDataDisplay && <div className='flex justify-center mt-5'>No available customer</div>}
             </div>
         </DashboardFrame>
     )

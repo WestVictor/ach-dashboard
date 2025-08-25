@@ -13,7 +13,7 @@ import { FaCircleXmark } from "react-icons/fa6";
 import PossibleReasons from "./possible-reasons";
 
 export default function CustomerBankDetails(props: Customer){
-    const { customerNotification, setCustomerNotification } = customerContextUse()
+    const { customerNotification, setCustomerNotification, setTrackActivity } = customerContextUse()
     const [ isLoading, setIsLoading ] = useState(false)
     const [ verificationFail, setVerificationFail ] = useState(false)
     const [ customerDetails, setCustomerDetails ] = useState<Customer>(props)
@@ -35,13 +35,14 @@ export default function CustomerBankDetails(props: Customer){
             if (res.ok){
                 setCustomerNotification({ show: true, id: Math.random(), action: "validate" })
                 setVerificationFail(false)
-                setCustomerDetails((prev) => ({ ...prev, verificationStatus: "verified", verificationDate: new Date() }))
+                setCustomerDetails((prev) => ({ ...prev, verificationStatus: "validated", verificationDate: new Date() }))
+                setTrackActivity({email: props.email, activity: 'Account verified'})
             } else {
                 setCustomerNotification({ show: true, id: Math.random(), action: "validate-fail" })
                 setVerificationFail(true)
-                setCustomerDetails((prev) => ({ ...prev, verificationStatus: "not-verified" }))
+                setCustomerDetails((prev) => ({ ...prev, verificationStatus: "failed" }))
+                setTrackActivity({email: props.email, activity: 'Account verification fail'})
             }
-            // setCustomerNotification({ show: false, id: Math.random(), action: "validate" })
             setIsLoading(false)
         } catch (error) {
             setIsLoading(false)
@@ -55,7 +56,7 @@ export default function CustomerBankDetails(props: Customer){
         <TitleInputBox title="Routing Number" input={customerDetails.routingNumber} />
         <TitleInputBox title="Account Type" input={customerDetails.accountType} />
         <TitleInputBox title="Status" input={
-            !isLoading ? (customerDetails.verificationStatus == "verified" ? 
+            !isLoading ? (customerDetails.verificationStatus == "validated" ? 
             <div style={{color: themeColour}} className="flex items-center gap-1"><FaCheckCircle className="text-lg" /><p>Verified</p></div>:
             <div style={{color: "#D92D20"}} className="flex items-center gap-1"><FaCircleXmark className="text-lg" /><p>Not Verified</p></div>)
             : (<div style={{color: themeColour}} className="flex items-center gap-1"><Oval height={20} width={20} speed={.5} stroke="#009689" /><p>Verifying</p></div>)

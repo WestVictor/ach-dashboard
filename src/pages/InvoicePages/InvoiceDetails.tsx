@@ -139,12 +139,10 @@ export default function InvoiceDetails(){
                         <div className="flex items-center gap-2 *:bg-stone-100 *:p-2 *:mt-2 *:rounded-md *:w-fit *:cursor-pointer">
                             <div onClick={addListItem}>
                                 <FaPlus />
-                                {/* () => setListItemsCount(prev => prev + 1) */}
                             </div>
                             {listItemsData?.length > 1 && (
                                 <div onClick={removeListItem}>
                                     <FaMinus />
-                                    {/* () => setListItemsCount(prev => Math.max(1, prev - 1)) */}
                                 </div>
                             )}
                         </div>
@@ -156,7 +154,7 @@ export default function InvoiceDetails(){
                 </div>
                 <ErrorMessage errorMessage={errorMessage} />
             </div>
-            <ResetContinueButton handleContinueButton={handleContinueButton} handleResetForm={handleResetForm} />
+            <ResetContinueButton handleContinueButton={handleContinueButton} handleResetFormButton={handleResetFormButton} />
         </div>
     )
 }

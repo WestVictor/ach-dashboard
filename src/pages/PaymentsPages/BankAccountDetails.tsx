@@ -8,6 +8,7 @@ import { accountNumberRegex, themeColour } from "@/utils/data";
 import { useState, useEffect } from "react";
 import { FaArrowRight } from "react-icons/fa6";
 import { MdCheckBoxOutlineBlank, MdOutlineCheckBox } from "react-icons/md";
+import { accountTypeOptions } from "./interfaces/bank-account-interface";
 
 export default function BankAccountDetails(){
     const { bankAccountDetails, setBankAccountDetails, setComponentPage, setComponentIsComplete } = paymentContextUse()
@@ -53,8 +54,9 @@ export default function BankAccountDetails(){
 
                     <select name="accountType" id="accountType" className="border border-stone-300 py-2 px-3 outline-0 w-full cursor-pointer" onChange={(e) => setBankAccountDetails((prev: any) => ({...prev, accountType: e.target.value}))} value={bankAccountDetails.accountType}>
                         <option disabled selected value="">Select Type</option>
-                        <option value="Savings">Savings</option>
-                        <option value="Checking">Checking</option>
+                        {accountTypeOptions.map((item, idx) => (
+                            <option key={idx} value={item}>{item}</option>
+                        ))}
                     </select>
                 </div>
                 <ErrorMessage errorMessage={errorMessage} />
@@ -80,7 +82,7 @@ export default function BankAccountDetails(){
                 </div>
                 <ErrorMessage errorMessage={errorMessage} />
             </div>
-            <ResetContinueButton handleResetForm={() => setBankAccountDetails(initialBankAccountDetails)} handleContinueButton={handleContinueButton}/>
+            <ResetContinueButton handleResetFormButton={() => setBankAccountDetails(initialBankAccountDetails)} handleContinueButton={handleContinueButton}/>
         </div>
 
     )

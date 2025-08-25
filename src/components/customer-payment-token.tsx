@@ -10,7 +10,7 @@ import Oval from "react-loading-icons/dist/esm/components/oval";
 import ErrorMessage from "./error-message";
 
 export default function CustomerPaymentToken({ email, paymentTokens }:{email: string, paymentTokens: PaymentToken}){
-    const { setPaymentTokens } = customerContextUse()
+    const { setPaymentTokens, setTrackActivity } = customerContextUse()
 
     const [ isLoading, setIsLoading ] = useState(false)
     const [ errorMessage, setErrorMessage ] = useState("")
@@ -30,8 +30,10 @@ export default function CustomerPaymentToken({ email, paymentTokens }:{email: st
                 const data = await res.json()
                 setPaymentTokens(data.token)
                 setErrorMessage("")
+                setTrackActivity({email, activity: 'Token Generated'})
             } else {
                 setErrorMessage("There was an error")
+                setTrackActivity({email, activity: 'Token Generation Fail'})
             }
             setIsLoading(false)
         } catch (error) {
