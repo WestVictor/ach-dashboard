@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { sendEmail } from "./resend";
+import { sendOTPEmail } from "./resend";
 import { connectMongoDB } from "@/backend/mongodb";
 import Otp from "@/backend/models/auth-models/otp";
 import TempUser from "@/backend/models/auth-models/temp-user";
@@ -21,7 +21,7 @@ export async function POST(req: NextRequest){
             return NextResponse.json({message: "We have already sent an OTP to this email address"}, { status: 400 })
         }
 
-        await sendEmail(email, otp, fullName)
+        await sendOTPEmail(email, otp, fullName)
 
         const hashedPassword = await bcrypt.hash(password, 10)
         

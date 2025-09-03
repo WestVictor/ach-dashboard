@@ -54,7 +54,7 @@ export interface InvoiceStats {
 }
 
 export const paymentMethodOptions = ["Bank transfer", "Credit card", "Debit card"] as const
-export const billingCycleOptions = ["Once", "Daily", "Weekly", "Biweekly", "Monthly", "Bimonthly"] as const
+export const billingCycleOptions = ["Daily", "Weekly", "Biweekly", "Monthly", "Bimonthly"] as const
 export const invoiceStatusOptions = ["pending", "overdue", "paid"] as const
 
 export type PaymentMethod = typeof paymentMethodOptions[number];

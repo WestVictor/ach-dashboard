@@ -4,7 +4,7 @@ import User from "@/backend/models/auth-models/user"
 import { connectMongoDB } from "@/backend/mongodb"
 import { cookies } from "next/headers"
 import { NextRequest, NextResponse } from "next/server"
-import { sendEmail } from "../../register/send-otp/resend"
+import { sendOTPEmail } from "../../register/send-otp/resend"
 
 export async function POST(req: NextRequest){
     try {
@@ -23,7 +23,7 @@ export async function POST(req: NextRequest){
 
         if (otps.length === 0){
             await Otp.create({ otp, email })
-            await sendEmail(email, otp, '', true)
+            await sendOTPEmail(email, otp, '', true)
         } else {
             return NextResponse.json({message: "We have already sent an OTP to this email address"}, { status: 400 })
         }

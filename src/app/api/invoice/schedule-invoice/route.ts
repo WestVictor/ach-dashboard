@@ -1,11 +1,14 @@
 import Invoice from "@/backend/models/invoice-models/invoices";
 import { connectMongoDB } from "@/backend/mongodb";
 import { BillingCycle, Invoice as InvoiceInterface } from "@/pages/InvoicePages/interface/invoice-interface";
-import { formatDateForInput } from "@/utils/helpers";
+import { formatCurrency, formatDateForInput } from "@/utils/helpers";
 import { NextResponse } from "next/server";
 import mongoose from "mongoose";
+import { sendReminderEmail } from "../../auth/register/send-otp/resend";
+import { invoicePageRoute } from "@/utils/routeMap";
 
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
+const invoicePaymentLink = `${baseUrl}/${invoicePageRoute}`
 
 export async function GET(){
     try {
@@ -21,27 +24,23 @@ export async function GET(){
                 const billingCycle: BillingCycle = invoice.billingCycle 
 
                 switch (billingCycle) {
-                    case "Once":
-                        if(invoice.enableAutoPay){
-                            if(await makePayment(invoice) == 0){
-                                await Invoice.updateOne({ _id: invoice._id }, { status: "paid" })
-                            }
-                        } else {
-                            sendEmailReminder(invoice)
-                            // needs work
-                        }
-                        break;
-
                     case "Daily":
                         if(invoice.enableAutoPay){
-                            if(await makePayment(invoice) === 0){
-                                await Invoice.updateOne({ _id: invoice._id }, { status: "paid" })
+                            if (formatDateForInput(invoice.dueDate) === formatDateForInput(new Date().toISOString())){
+                                if(await makePayment(invoice)){
+                                    await Invoice.updateOne({ _id: invoice._id }, { status: "paid" })
 
-                                const { _id, createdAt, updatedAt, invoiceNumber, __v, ...rest } = invoice;
+                                    const { _id, createdAt, updatedAt, invoiceNumber, __v, ...rest } = invoice;
 
-                                const tomorrow = new Date();
-                                tomorrow.setDate(tomorrow.getDate() + 1);
-                                await Invoice.create({ ...rest, status: "pending", dueDate: formatDateForInput(tomorrow.toISOString()), invoiceNumber: await generateRecurringINV(invoiceNumber) })
+                                    const tomorrow = new Date();
+                                    tomorrow.setDate(tomorrow.getDate() + 1);
+                                    await Invoice.create({ 
+                                        ...rest, 
+                                        status: "pending", 
+                                        dueDate: formatDateForInput(tomorrow.toISOString()), 
+                                        invoiceNumber: await generateRecurringINV(invoiceNumber) 
+                                    })
+                                }                                
                             }
                         } else {
                             sendEmailReminder(invoice)
@@ -53,7 +52,7 @@ export async function GET(){
                         if (invoice.enableAutoPay){
                             if (invoice.firstBillingDate){
                                 const milliSecondsInAWeek = 7 * 24 * 60 * 60 * 1000
-                                await processRecurringInvoice(invoice, milliSecondsInAWeek, 7)
+                                await processRecurringInvoice(invoice, milliSecondsInAWeek)
                             }
                         } else {
                             sendEmailReminder(invoice)
@@ -65,7 +64,7 @@ export async function GET(){
                         if (invoice.enableAutoPay){
                             if (invoice.firstBillingDate){
                                 const milliSecondsInTwoWeeks = 2 * 7 * 24 * 60 * 60 * 1000
-                                await processRecurringInvoice(invoice, milliSecondsInTwoWeeks, 14)
+                                await processRecurringInvoice(invoice, milliSecondsInTwoWeeks)
                             }
                         } else {
                             sendEmailReminder(invoice)
@@ -77,7 +76,7 @@ export async function GET(){
                         if (invoice.enableAutoPay){
                             if (invoice.firstBillingDate){
                                 const milliSecondsInAMonth = 30 * 24 * 60 * 60 * 1000
-                                await processRecurringInvoice(invoice, milliSecondsInAMonth, 30)
+                                await processRecurringInvoice(invoice, milliSecondsInAMonth, true)
                             }
                         } else {
                             sendEmailReminder(invoice)
@@ -89,7 +88,7 @@ export async function GET(){
                         if (invoice.enableAutoPay){
                             if (invoice.firstBillingDate){
                                 const milliSecondsInTwoMonth = 2 * 30 * 24 * 60 * 60 * 1000
-                                await processRecurringInvoice(invoice, milliSecondsInTwoMonth, 60)
+                                await processRecurringInvoice(invoice, milliSecondsInTwoMonth, true, true)
                             }
                         } else {
                             sendEmailReminder(invoice)
@@ -100,8 +99,19 @@ export async function GET(){
                     default:
                         break;
                 }
-            } else {
-                // not enabled recurring
+            } else if (!invoice.enableRecurringPayment && invoice.status !== "paid") {
+                if(invoice.enableAutoPay){
+                    if(await makePayment(invoice)){
+                        await Invoice.updateOne({ _id: invoice._id }, { status: "paid" })
+                    }
+                } else {
+                    // console.log(formatDateForInput(invoice.dueDate))
+                    // console.log(formatDateForInput(new Date().toISOString()))
+                    if (formatDateForInput(invoice.dueDate) <= formatDateForInput(new Date().toISOString())){
+                        await Invoice.updateOne({ _id: invoice._id }, { status: "overdue" })
+                        await sendReminderEmail(invoice, invoicePaymentLink)                        
+                    }
+                }
             }
         }
         return NextResponse.json({ message: "SUCCESS" }, { status: 200 })
@@ -122,13 +132,18 @@ const makePayment = async (invoice: InvoiceInterface) => {
         })
 
         if(res.ok) {
-            return 0
+            console.log(
+                `Made payment for Invoice Number: ${invoice.invoiceNumber}, 
+                to customer ${invoice.nameOfCustomer}. 
+                Amount: ${formatCurrency(invoice.grandTotal)}`
+            )
+            return true
         } else {
-            return 1
+            return false
         }
     } catch (error) {
         console.log(error)
-        return 1
+        return false
     }
 }
 
@@ -137,74 +152,72 @@ const sendEmailReminder = (invoice: InvoiceInterface) => {
 }
 
 const generateRecurringINV = async (baseInvoiceNumber: string) => {
+  // Strip any existing recurrence suffix (-R#)
+  const cleanedBase = baseInvoiceNumber.replace(/-R\d+$/, "");
+
+  // Find all recurrences
   const recurringInvoices = await Invoice.find({
-    invoiceNumber: { $regex: `^${baseInvoiceNumber}-R\\d+$` }
-  }).sort({ invoiceNumber: -1 });
+    invoiceNumber: { $regex: `^${cleanedBase}-R\\d+$` }
+  }).lean();
 
   if (recurringInvoices.length === 0) {
-    // First recurrence → start at R1
-    return `${baseInvoiceNumber}-R1`;
+    return `${cleanedBase}-R1`;
   }
 
-  // Extract the last suffix number
-  const lastInvoice = recurringInvoices[0].invoiceNumber;
-  const match = lastInvoice.match(/-R(\d+)$/);
+  // Extract numeric parts and find the max
+  const maxSuffix = recurringInvoices.reduce((max, inv) => {
+    const match = inv.invoiceNumber.match(/-R(\d+)$/);
+    if (match) {
+      const num = parseInt(match[1], 10);
+      return Math.max(max, num);
+    }
+    return max;
+  }, 0);
 
-  const nextCount = match ? parseInt(match[1]) + 1 : 1;
-
-  return `${baseInvoiceNumber}-R${nextCount}`;
+  return `${cleanedBase}-R${maxSuffix + 1}`;
 };
+
 
 const incrementDateByFrequency = (initialBillingDate: string, frequency: number) => {
     return new Date(initialBillingDate).getTime() + frequency
 }
 
-const processRecurringInvoice = async (invoice: any, millisecondFrequency: number, digitFrequency: number) => {
+function incrementByMonths(initialBillingDate: string | Date, months: number): number {
+    const date = new Date(initialBillingDate);
+    const utcYear = date.getUTCFullYear();
+    const utcMonth = date.getUTCMonth();
+    const utcDay = date.getUTCDate();
+
+    // Create new date in UTC, adding months
+    const next = new Date(Date.UTC(utcYear, utcMonth + months, utcDay, 0, 0, 0));
+
+    return next.getTime(); // milliseconds in UTC
+}
+
+const processRecurringInvoice = async (invoice: InvoiceInterface, millisecondFrequency: number, isMonth?: boolean, isBiMonthly?: boolean) => {
     const session = await mongoose.startSession();
     session.startTransaction();
 
     try {
-        let nextBillingDate = incrementDateByFrequency(invoice.firstBillingDate, millisecondFrequency);
-        let paymentFailed = false;
-        let maxIterations = 0;
+        if (invoice.firstBillingDate && new Date(invoice.firstBillingDate).getTime() <= Date.now()){
+            let nextBillingDate = 
+                (isMonth || isBiMonthly) 
+                ? incrementByMonths(invoice.firstBillingDate, isBiMonthly ? 2 : 1) 
+                : incrementDateByFrequency(invoice.firstBillingDate, millisecondFrequency);
 
-        while (nextBillingDate <= Date.now() && maxIterations !== 100) {
-            if (await makePayment(invoice) === 1) {
-                paymentFailed = true;
-                console.error(
-                    `Error while processing payment for invoice ${invoice.invoiceNumber} on ${new Date(
-                        nextBillingDate
-                    ).toISOString()}`
-                );
-                break;
+            if (await makePayment(invoice)){
+                const { _id, createdAt, updatedAt, invoiceNumber, __v, ...rest } = invoice;
+                const nextDate = new Date(nextBillingDate);
+
+                await Invoice.create({ 
+                    ...rest, 
+                    status: "pending", 
+                    dueDate: formatDateForInput(nextDate.toISOString()), 
+                    invoiceNumber: await generateRecurringINV(invoiceNumber), 
+                    firstBillingDate: formatDateForInput(nextDate.toISOString()) 
+                })
             }
-            nextBillingDate += millisecondFrequency;
-            maxIterations++;
         }
-
-        if (!paymentFailed) {
-            // Update current invoice
-            await Invoice.updateOne(
-                { _id: invoice._id },
-                { status: "paid" },
-                { session }
-            );
-            console.log(`Processed payment for invoice ${invoice.invoiceNumber} on ${new Date().toISOString()}`);
-
-            // Create recurring invoice
-            const { _id, createdAt, updatedAt, invoiceNumber, __v, ...rest } = invoice;
-            const nextDate = new Date(nextBillingDate);
-            nextDate.setDate(nextDate.getDate() + digitFrequency);
-
-            await Invoice.create({ 
-                ...rest, 
-                status: "pending", 
-                dueDate: formatDateForInput(nextDate.toISOString()), 
-                invoiceNumber: await generateRecurringINV(invoiceNumber), 
-                firstBillingDate: formatDateForInput(nextDate.toISOString()) 
-            })
-        }
-
         await session.commitTransaction();
     } catch (err) {
         await session.abortTransaction();

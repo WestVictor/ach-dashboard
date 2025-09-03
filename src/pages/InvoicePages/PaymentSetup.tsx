@@ -45,6 +45,13 @@ export default function PaymentSetup({ invoice }: { invoice?: Invoice}){
     const handleSaveToDraft = () => {
         setCache("invoice-data", invoiceData, 1440)
     }
+
+    useEffect(() => {
+        if (!invoiceData?.enableRecurringPayment){
+            setInvoiceData((prev: Invoice) => ({ ...prev, firstBillingDate: formatDateForInput(invoiceData?.dueDate)}))
+        }
+    }, [invoiceData?.enableRecurringPayment])
+
     const handleContinueButton = () => {
         const inputIsValid = invoiceData?.paymentMethod == null || 
             (invoiceData?.enableRecurringPayment && invoiceData?.billingCycle == null) ||
@@ -179,8 +186,8 @@ export default function PaymentSetup({ invoice }: { invoice?: Invoice}){
                     </div>
                     <div className="space-y-2">
                         <p className="text-stone-400 text-xs">First Payment Date</p>
-                        <div style={{ color: invoiceData?.enableRecurringPayment ? "black" : "#d6d3d1"}} className={`flex items-center border border-stone-300 px-2 z-10 bg-white rounded-lg gap-2`}>
-                            <input value={invoiceData?.firstBillingDate ? formatDateForInput(invoiceData?.firstBillingDate) : ""} onChange={(e) => setInvoiceData((prev: Invoice) => ({...prev, firstBillingDate: e.target.value}))} className={`border-0 p-2 outline-0 w-full`} type="date" placeholder="MM/DD/YYYY" disabled={!invoiceData?.enableRecurringPayment} />
+                        <div style={{ color: "black" }} className={`flex items-center border border-stone-300 px-2 z-10 bg-white rounded-lg gap-2`}>
+                            <input value={invoiceData?.firstBillingDate ? formatDateForInput(invoiceData?.firstBillingDate) : ""} onChange={(e) => setInvoiceData((prev: Invoice) => ({...prev, firstBillingDate: e.target.value}))} className={`border-0 p-2 outline-0 w-full`} type="date" placeholder="MM/DD/YYYY"  />
                         </div>           
                     </div>
                 </div>                

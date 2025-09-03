@@ -5,7 +5,6 @@ import { NextRequest, NextResponse } from "next/server";
 export async function POST(req: NextRequest){
     try {
         const request = await req.json()
-        console.log(request)
 
         await connectMongoDB()
 
