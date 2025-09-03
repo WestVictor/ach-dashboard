@@ -6,11 +6,12 @@ interface EmailTemplateProps {
   invoiceNumber: number | string;
   amount: number | string;
   dueDate: string;
-  paymentLink: string
+  paymentLink: string;
+  confirmation?:boolean
 }
 
 export const ReminderEmailTemplate: React.FC<Readonly<EmailTemplateProps>> = ({
-  name, invoiceNumber, amount, customerName, dueDate, paymentLink
+  name, invoiceNumber, amount, customerName, dueDate, paymentLink, confirmation
 }) => (
   <div style={{ backgroundColor: "#000", padding: "40px", fontFamily: "Arial, sans-serif" }}>
     <div style={{ display: "flex", width:"100%", justifyContent:"center"}}>
@@ -27,11 +28,14 @@ export const ReminderEmailTemplate: React.FC<Readonly<EmailTemplateProps>> = ({
         </h1>
 
         <h2 style={{ fontSize: "14px", marginBottom: "15px", fontWeight: "bold", color: "#111" }}>
-            {`Payment Overdue: Invoice #${invoiceNumber}`}
+            {confirmation ? `Payment Made for Invoice #${invoiceNumber}` : `Payment Overdue: Invoice #${invoiceNumber}`}
         </h2>
 
         <p style={{ marginBottom: "10px", color: "#444" }}>
-            {`Your invoice to ${customerName} for $${amount} was due on ${dueDate}. Please make a payment to avoid late fees.`}
+            {confirmation ? 
+                `Your invoice to ${customerName} for $${amount} has been paid. This is confirmation of payment.`
+                : 
+                `Your invoice to ${customerName} for $${amount} was due on ${dueDate}. Please make a payment to avoid late fees.`}
         </p>
 
         <div style={{ marginTop: "20px", textAlign: "center" }}>
@@ -48,10 +52,9 @@ export const ReminderEmailTemplate: React.FC<Readonly<EmailTemplateProps>> = ({
                 fontSize: "14px"
             }}
             >
-            Pay Now
+            {confirmation ? "Check Other Invoices" : "Pay Now"}
             </a>
         </div>
-        </div>
-
+    </div>
   </div>
 );

@@ -1,10 +1,11 @@
 "use server"
+import User from "@/backend/models/auth-models/user"
 import { EmailTemplate } from "@/components/email-template"
 import { ReminderEmailTemplate } from "@/components/reminder-email-template"
+import { User as UserInterface } from "@/context/UserContext"
 import { Invoice } from "@/pages/InvoicePages/interface/invoice-interface"
 import { Resend } from "resend"
 
-console.log(process.env.RESEND_API_KEY)
 const resend = new Resend(process.env.RESEND_API_KEY)
 
 export const sendOTPEmail = async (email: string, otp: string, name?: string, forgotPassword?:boolean ) => {
@@ -26,19 +27,22 @@ export const sendOTPEmail = async (email: string, otp: string, name?: string, fo
     }
 }
 
-export const sendReminderEmail = async(invoice: Invoice, paymentLink: string) => {
+export const sendReminderEmail = async(invoice: Invoice, paymentLink: string, confirmation?:boolean) => {
+    const user: UserInterface | null = await User.findOne({ email: invoice.email })
+
     try {
         const { data, error } = await resend.emails.send({
             to: invoice.email,
             from: "Merchly <customerservice@merchlyach.com>",
-            subject: "Invoice Reminder - Merchly Support Team",
+            subject: (confirmation ? "Invoice Payment Success" : "Invoice Reminder") + " - Merchly Support Team",
             react: await ReminderEmailTemplate({ 
-                name: invoice.email, 
+                name: user?.fullName || invoice.email, 
                 invoiceNumber: invoice.invoiceNumber, 
                 amount: invoice.grandTotal, 
                 customerName: invoice.nameOfCustomer, 
                 dueDate: invoice.dueDate, 
-                paymentLink 
+                paymentLink,
+                confirmation
             })
         })
 

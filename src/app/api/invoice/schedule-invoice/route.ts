@@ -5,10 +5,7 @@ import { formatCurrency, formatDateForInput } from "@/utils/helpers";
 import { NextResponse } from "next/server";
 import mongoose from "mongoose";
 import { sendReminderEmail } from "../../auth/register/send-otp/resend";
-import { invoicePageRoute } from "@/utils/routeMap";
-
-const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
-const invoicePaymentLink = `${baseUrl}/${invoicePageRoute}`
+import { baseUrl, invoicePaymentLink } from "@/utils/routeMap";
 
 export async function GET(){
     try {
@@ -25,8 +22,9 @@ export async function GET(){
 
                 switch (billingCycle) {
                     case "Daily":
-                        if(invoice.enableAutoPay){
-                            if (formatDateForInput(invoice.dueDate) === formatDateForInput(new Date().toISOString())){
+                        const isOverdue = new Date(invoice.dueDate).getTime() <= Date.now()
+                        if (isOverdue){
+                            if (invoice.enableAutoPay){
                                 if(await makePayment(invoice)){
                                     await Invoice.updateOne({ _id: invoice._id }, { status: "paid" })
 
@@ -39,13 +37,14 @@ export async function GET(){
                                         status: "pending", 
                                         dueDate: formatDateForInput(tomorrow.toISOString()), 
                                         invoiceNumber: await generateRecurringINV(invoiceNumber) 
-                                    })
-                                }                                
-                            }
-                        } else {
-                            sendEmailReminder(invoice)
-                            // needs work
+                                    })                            
+                                }
+                            } else {
+                                await Invoice.updateOne({ _id: invoice._id }, { status: "overdue" })
+                                await sendReminderEmail(invoice, invoicePaymentLink)    
+                            }                            
                         }
+
                         break;
 
                     case "Weekly":
@@ -55,8 +54,8 @@ export async function GET(){
                                 await processRecurringInvoice(invoice, milliSecondsInAWeek)
                             }
                         } else {
-                            sendEmailReminder(invoice)
-                            // needs work
+                            await Invoice.updateOne({ _id: invoice._id }, { status: "overdue" })
+                            await sendReminderEmail(invoice, invoicePaymentLink)    
                         }
                         break;
                     
@@ -67,8 +66,8 @@ export async function GET(){
                                 await processRecurringInvoice(invoice, milliSecondsInTwoWeeks)
                             }
                         } else {
-                            sendEmailReminder(invoice)
-                            // needs work
+                            await Invoice.updateOne({ _id: invoice._id }, { status: "overdue" })
+                            await sendReminderEmail(invoice, invoicePaymentLink)
                         }
                         break;
 
@@ -79,8 +78,8 @@ export async function GET(){
                                 await processRecurringInvoice(invoice, milliSecondsInAMonth, true)
                             }
                         } else {
-                            sendEmailReminder(invoice)
-                            // needs work
+                            await Invoice.updateOne({ _id: invoice._id }, { status: "overdue" })
+                            await sendReminderEmail(invoice, invoicePaymentLink)
                         }
                         break;
 
@@ -91,8 +90,8 @@ export async function GET(){
                                 await processRecurringInvoice(invoice, milliSecondsInTwoMonth, true, true)
                             }
                         } else {
-                            sendEmailReminder(invoice)
-                            // needs work
+                            await Invoice.updateOne({ _id: invoice._id }, { status: "overdue" })
+                            await sendReminderEmail(invoice, invoicePaymentLink)
                         }
                         break;
 
@@ -105,9 +104,8 @@ export async function GET(){
                         await Invoice.updateOne({ _id: invoice._id }, { status: "paid" })
                     }
                 } else {
-                    // console.log(formatDateForInput(invoice.dueDate))
-                    // console.log(formatDateForInput(new Date().toISOString()))
-                    if (formatDateForInput(invoice.dueDate) <= formatDateForInput(new Date().toISOString())){
+                    const isOverdue = new Date(invoice.dueDate).getTime() <= Date.now();
+                    if (isOverdue){
                         await Invoice.updateOne({ _id: invoice._id }, { status: "overdue" })
                         await sendReminderEmail(invoice, invoicePaymentLink)                        
                     }
@@ -117,7 +115,7 @@ export async function GET(){
         return NextResponse.json({ message: "SUCCESS" }, { status: 200 })
     } catch (error) {
         console.log(error)
-        return NextResponse.json({ message: `There ws an error: ${error}` }, { status: 500 })
+        return NextResponse.json({ message: `There was an error: ${error}` }, { status: 500 })
     }
 }
 
@@ -132,6 +130,7 @@ const makePayment = async (invoice: InvoiceInterface) => {
         })
 
         if(res.ok) {
+            await sendReminderEmail(invoice, invoicePaymentLink, true)
             console.log(
                 `Made payment for Invoice Number: ${invoice.invoiceNumber}, 
                 to customer ${invoice.nameOfCustomer}. 
@@ -145,10 +144,6 @@ const makePayment = async (invoice: InvoiceInterface) => {
         console.log(error)
         return false
     }
-}
-
-const sendEmailReminder = (invoice: InvoiceInterface) => {
-
 }
 
 const generateRecurringINV = async (baseInvoiceNumber: string) => {
@@ -204,18 +199,23 @@ const processRecurringInvoice = async (invoice: InvoiceInterface, millisecondFre
                 (isMonth || isBiMonthly) 
                 ? incrementByMonths(invoice.firstBillingDate, isBiMonthly ? 2 : 1) 
                 : incrementDateByFrequency(invoice.firstBillingDate, millisecondFrequency);
+            
+            if (invoice.enableAutoPay){
+                if (await makePayment(invoice)){
+                    const { _id, createdAt, updatedAt, invoiceNumber, __v, ...rest } = invoice;
+                    const nextDate = new Date(nextBillingDate);
 
-            if (await makePayment(invoice)){
-                const { _id, createdAt, updatedAt, invoiceNumber, __v, ...rest } = invoice;
-                const nextDate = new Date(nextBillingDate);
-
-                await Invoice.create({ 
-                    ...rest, 
-                    status: "pending", 
-                    dueDate: formatDateForInput(nextDate.toISOString()), 
-                    invoiceNumber: await generateRecurringINV(invoiceNumber), 
-                    firstBillingDate: formatDateForInput(nextDate.toISOString()) 
-                })
+                    await Invoice.create({ 
+                        ...rest, 
+                        status: "pending", 
+                        dueDate: formatDateForInput(nextDate.toISOString()), 
+                        invoiceNumber: await generateRecurringINV(invoiceNumber), 
+                        firstBillingDate: formatDateForInput(nextDate.toISOString()) 
+                    })
+                }                
+            } else {
+                await Invoice.updateOne({ _id: invoice._id }, { status: "overdue" })
+                await sendReminderEmail(invoice, invoicePaymentLink)  
             }
         }
         await session.commitTransaction();
@@ -226,42 +226,3 @@ const processRecurringInvoice = async (invoice: InvoiceInterface, millisecondFre
         session.endSession();
     }
 };
-
-
-/*
-            CHECK IF enableRecurringPayment IS TRUE
-                NO? 
-                    STATUS == "PAID"
-                        YES? NEXT
-                        NO? SEND EMAIL REMINDER
-                YES? 
-                    CHECK BILLING CYCLE
-                        ONCE?
-                            STATUS == "PAID"?
-                                YES? IGNORE
-                                NO? 
-                                    CHECK IF AUTOPAY
-                                        YES? MAKE PAYMENT, UPDATE STATUS TO PAID
-                                        NO? SEND EMAIL REMINDER, UPDATE STATUS TO OVERDUE
-                        DAILY?
-                            STATUS == "PAID"?
-                                YES? IGNORE
-                                NO?
-                                    CHECK IF AUTOPAY
-                                        YES? MAKE PAYMENT, UPDATE STATUS TO PAID, MAKE NEW INVOICE WITH DUE DATE TO NEXT DAY,
-                                        NO? SEND EMAIL REMINDER, UPDATE STATUS TO OVERDUE
-                        WEEKLY - YEARLY?
-                            RUN LOOP NEXTBILLINGDATE < CURRENT DATE. INCREMENT NEXTBILLINGDATE BY FREQUENCY
-                                NO? IGNORE 
-                                YES?
-                                    STATUS == "PAID"?
-                                        YES? IGNORE
-                                        NO?
-                                            CHECK IF AUTOPAY
-                                                YES? 
-                                                    MAKE PAYMENT, UPDATE STATUS TO PAID       
-                                                    IF NEXTBILLINGDATE = CURRENT DATE
-                                                        MAKE PAYMENT, UPDATE STATUS TO PAID   
-                                                        MAKE NEW INVOICE WITH DUE DATE TO FREQUENCY * CURRENT DATE
-                                                NO? SEND EMAIL REMINDER, UPDATE STATUS TO OVERDUE
-        */  

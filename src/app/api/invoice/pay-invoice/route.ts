@@ -1,6 +1,8 @@
 import User from "@/backend/models/auth-models/user";
 import Invoice from "@/backend/models/invoice-models/invoices";
 import { NextRequest, NextResponse } from "next/server";
+import { sendReminderEmail } from "../../auth/register/send-otp/resend";
+import { invoicePaymentLink } from "@/utils/routeMap";
 
 export async function POST(request: NextRequest){
     try {
@@ -16,6 +18,7 @@ export async function POST(request: NextRequest){
                 await User.updateOne({ email: data.email }, { balance: user.balance - parseFloat(data.grandTotal) })
                 await Invoice.updateOne({ _id: data._id }, { status: "paid" })
 
+                await sendReminderEmail(data, invoicePaymentLink, true)
                 return NextResponse.json({ message: "Invoice payment successful"}, { status: 200})
             } else {
                 return NextResponse.json({ message: "There was an error in transaction."}, { status: 400})
