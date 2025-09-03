@@ -7,6 +7,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import Oval from "react-loading-icons/dist/esm/components/oval";
 import { CiCircleAlert, CiCircleCheck } from "react-icons/ci";
+import { loginRoute } from "@/utils/routeMap";
+import ErrorMessage from "@/components/error-message";
 
 export default function CreatePasswordPage(){
     const searchParams = useSearchParams()
@@ -14,18 +16,17 @@ export default function CreatePasswordPage(){
     const router = useRouter()
 
     const [ input, setInput ] = useState({ password: "", confirmPassword: ""})
-    const [ message, setMessage ] = useState(".")
     const [ isLoading, setIsLoading ] = useState(false)
     const [ errorMessage, setErrorMessage ] = useState("")
     const [ changePasswordSuccess, setChangePasswordSuccess ] = useState(false)
 
     useEffect(() => {
-        if (input.password !== "" && !passwordRegex.test(input.password)){
-            setMessage(("Must be 8+ characters include a number and special character"))
+        if (!passwordRegex.test(input.password)){
+            setErrorMessage(("Must be 8+ characters include a number and special character"))
         } else if (input.password !== input.confirmPassword) {
-            setMessage(("Passwords must be the same"))
+            setErrorMessage(("Passwords must be the same"))
         } else {
-            setMessage((""));
+            setErrorMessage((""));
         }
     }, [input.password, input.confirmPassword])
 
@@ -33,7 +34,7 @@ export default function CreatePasswordPage(){
         e.preventDefault()
         setIsLoading(true)
 
-        if (message !== ""){
+        if (errorMessage !== ""){
             setIsLoading(false)
             return
         }
@@ -50,6 +51,7 @@ export default function CreatePasswordPage(){
             const data = await res.json()
 
             if (res.ok){
+                router.push(loginRoute)
                 setIsLoading(false)
                 setErrorMessage("")
                 setChangePasswordSuccess(true)
@@ -84,9 +86,9 @@ export default function CreatePasswordPage(){
                     
                     <PasswordInput label="Confirm Password" placeholder="Re-enter password" onChange={(e) => setInput(prev => ({ ...prev, confirmPassword: e.target.value.trim() }))} />
                     
-                    <p className="text-red-800 text-xs">{errorMessage}</p>
-                    <Button className={`w-full flex justify-center ${message !== "" ? 'opacity-50 hover:opacity-50' : 'hover:opacity-70'}`} disabled={message !== ""} onClick={(e) => handleSubmit(e)}>{isLoading ? <Oval height={20} width={20} speed={.5} /> : "Send Reset Link"}</Button>
-                    <div className="text-xs text-[#DD2C2F0D]/50 flex items-center gap-3"><span><CiCircleAlert /></span><span>{message}</span></div>
+                    <ErrorMessage errorMessage={errorMessage}/>
+                    <Button className={`w-full flex justify-center ${errorMessage !== "" ? 'opacity-50 hover:opacity-50' : 'hover:opacity-70'}`} disabled={errorMessage !== ""} onClick={(e) => handleSubmit(e)}>{isLoading ? <Oval height={20} width={20} speed={.5} /> : "Change Password"}</Button>
+                    {/* <div className="text-xs text-[#DD2C2F0D]/50 flex items-center gap-3"><span><CiCircleAlert /></span><span>{message}</span></div> */}
                 </div>
             }
         </AuthFrame>

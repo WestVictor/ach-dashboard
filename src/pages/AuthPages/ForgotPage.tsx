@@ -2,7 +2,8 @@
 import AuthFrame from "@/components/auth-frame";
 import Button from "@/components/button";
 import Input from "@/components/input";
-import { themeColour } from "@/utils/data";
+import { emailRegex, themeColour } from "@/utils/data";
+import { verifyOTPRoute } from "@/utils/routeMap";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -20,7 +21,7 @@ export default function ForgotPage(){
         
         setIsLoading(true)
 
-        if (input.email === ""){
+        if (!emailRegex.test(input.email)){
             setErrorMessage("Input a valid email")
             setIsLoading(false)
             return
@@ -38,7 +39,7 @@ export default function ForgotPage(){
             const data = await res.json()
 
             if(res.ok){
-                router.push(`/auth/login/create-password?email=${encodeURIComponent(input.email)}`)
+                router.push(`${verifyOTPRoute}?email=${encodeURIComponent(input.email)}&is-forgot-password=true`)
                 setIsLoading(false)
                 setInput({email: "", remember: false})
             } else {
@@ -61,7 +62,7 @@ export default function ForgotPage(){
                 <Input label="Email" placeholder="Enter your email" onChange={(e) => setInput(prev => ({...prev, email: e.target.value.trim().toLowerCase()}))} />
 
                 <div className="text-sm flex justify-between">
-                    <p onClick={() => setInput(prev => ({...prev, remember: !prev.remember}))} className="space-x-1 cursor-pointer"><input type="checkbox" onClick={(e) => setInput(prev => ({...prev, remember: !prev.remember}))} checked={input.remember} className={`bg-[#009689] cursor-pointer`}/><span>Remember me</span></p>
+                    <p onClick={() => setInput(prev => ({...prev, remember: !prev.remember}))} className="space-x-1 cursor-pointer"><input type="checkbox" onChange={(e) => setInput(prev => ({...prev, remember: !prev.remember}))} checked={input.remember} className={`bg-[#009689] cursor-pointer`}/><span>Remember me</span></p>
                 </div>
 
                 <p className="text-red-800 text-xs">{errorMessage}</p>

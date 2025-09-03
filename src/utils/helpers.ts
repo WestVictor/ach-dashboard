@@ -16,10 +16,11 @@ export function formatCurrency(number: number) {
     return isNegative ? `-${formattedNumber}` : formattedNumber;
 }
 
+const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
 export function formatDate(timestamp: string | Date, withYear=false){
     timestamp = timestamp.toLocaleString()
-    const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-
+    
     const match = timestamp.match(/^(\d{4})-(\d{2})-(\d{2})/);
 
     if (match) {
@@ -27,6 +28,26 @@ export function formatDate(timestamp: string | Date, withYear=false){
         return withYear ? `${months[+month - 1]} ${day}, ${year}` : `${months[+month - 1].slice(0,3)} ${day}`
     } 
     return timestamp
+}
+
+export function formatDateDayMonth(timestamp: string | Date, withYear=false){
+    timestamp = timestamp.toLocaleString()
+
+    const match = timestamp.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+
+    if (match) {
+        const [_, month, day, year] = match;
+        return withYear ? `${months[+month - 1]} ${day}, ${year}` : `${months[+month - 1].slice(0,3)} ${day}`
+    } 
+    return timestamp
+}
+
+export function formatDateForInput(dateString: string) {
+  const date = new Date(dateString);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
 export function formatTime(timestamp: string | Date): string {

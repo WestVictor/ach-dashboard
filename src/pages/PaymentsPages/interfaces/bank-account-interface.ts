@@ -1,8 +1,12 @@
+import { PaymentMethod } from "@/pages/InvoicePages/interface/invoice-interface"
+
 export interface bankAccountInterface {
     accountName: string, 
     bankName: string, 
     accountNumber: string, 
+    routingNumber: string,
     accountType: AccountType,
+    paymentMethod: PaymentMethod,
     saveCustomer?: boolean,
     confirmInput: boolean   
 }

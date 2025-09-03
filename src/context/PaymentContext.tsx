@@ -8,7 +8,9 @@ export const initialBankAccountDetails: bankAccountInterface = {
     accountName: "",
     bankName: "",
     accountNumber: "",
+    routingNumber: "",
     accountType: "Savings", // Default type is savings
+    paymentMethod: "credit card", // Default type is credit card
     saveCustomer: true,
     confirmInput: false
 };

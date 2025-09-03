@@ -18,7 +18,7 @@ const trackActivitySchema = new mongoose.Schema({
         default: Date.now(),
         required: true
     }
-})
+}, { timestamps: true })
 
 const TrackActivities = mongoose.models.TrackActivities || mongoose.model("TrackActivities", trackActivitySchema)
 

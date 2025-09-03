@@ -2,11 +2,12 @@ import { useEffect } from 'react';
 import { Bounce, ToastContainer, toast } from 'react-toastify';
 
 export default function ToastNotification({ value }: { value: React.ReactNode | string}){
-    window.scrollTo({ top: 0, behavior: "smooth" })
+    
 
     const notify = () => toast(value)
 
     useEffect (() => {
+        window.scrollTo({ top: 0, behavior: "smooth" })
         notify()
     }, [])
 

@@ -23,7 +23,7 @@ const PaymentTokenSchema = new mongoose.Schema({
         type: String,
         required: true
     }
-})
+}, { timestamps: true })
 
 PaymentTokenSchema.index({ customerEmail: 1}, { unique: true })
 const PaymentToken = mongoose.models.PaymentToken || mongoose.model("PaymentToken", PaymentTokenSchema)

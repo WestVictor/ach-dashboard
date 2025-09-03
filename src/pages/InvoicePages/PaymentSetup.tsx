@@ -10,11 +10,12 @@ import { setCache } from "@/utils/cache"
 import Oval from "react-loading-icons/dist/esm/components/oval"
 import PaymentSuccessNotification from "@/components/payment-success-notification"
 import { useRouter } from "next/navigation"
-import { dashboardRoute } from "@/utils/routeMap"
+import { invoicePageRoute } from "@/utils/routeMap"
 import ToastNotification from "@/components/toast-notification"
 import ErrorMessage from "@/components/error-message"
+import { formatDateForInput } from "@/utils/helpers"
 
-export default function PaymentSetup(){
+export default function PaymentSetup({ invoice }: { invoice?: Invoice}){
     const router = useRouter()
 
     const [ fieldIsClicked, setFieldIsClicked ] = useState({ payment: false, billing: false })
@@ -23,20 +24,31 @@ export default function PaymentSetup(){
     const [ invoiceIsCreated, setInvoiceIsCreated ] = useState(false)
     const [ errorMessage, setErrorMessage ] = useState("")
 
-    const { invoiceData, setInvoiceData, setComponentPage, setComponentIsComplete, setExistingInvoiceNumbers, setListItemsData } = invoiceContextUse()
+    const { invoiceData, setInvoiceData, setComponentPage, setComponentIsComplete, setExistingInvoiceNumbers, setLineItemsData } = invoiceContextUse()
+
+    useEffect(() => {
+        if(invoice){
+            setInvoiceData((prev: Invoice) => ({ ...prev, nameOfCustomer: invoice.nameOfCustomer, customerEmail: invoice.customerEmail, billingAddress: invoice.billingAddress }))
+        }
+    }, [])
 
     useEffect(() => {
         setInvoiceData((prev: Invoice) => ({ ...prev, enableRecurringPayment: invoiceData?.enableRecurringPayment ?? true, enableAutoPay: invoiceData?.enableAutoPay ?? true }))
     }, [])
+
+    const handleBillingCycleToggle = () => {
+        if(invoiceData?.enableRecurringPayment){
+            setFieldIsClicked(prev => ({ ...prev, billing: !prev.billing }))
+        }
+    }
 
     const handleSaveToDraft = () => {
         setCache("invoice-data", invoiceData, 1440)
     }
     const handleContinueButton = () => {
         const inputIsValid = invoiceData?.paymentMethod == null || 
-            invoiceData?.billingCycle == null ||
-            invoiceData?.firstBillingDate == null
-
+            (invoiceData?.enableRecurringPayment && invoiceData?.billingCycle == null) ||
+            (invoiceData?.enableAutoPay && invoiceData?.firstBillingDate == null)
 
         if (inputIsValid){
             setErrorMessage("All fields must be completed before proceeding")
@@ -46,6 +58,7 @@ export default function PaymentSetup(){
             return true
         }
     }
+
     const handleSendInvoice = async () => {
         if (handleContinueButton()){
             setIsLoading(true)
@@ -60,7 +73,6 @@ export default function PaymentSetup(){
                 })
 
                 if (res.ok){
-                    setIsLoading(false)
                     setNotificationShow({ display: true, status: "Success" });
                     setInvoiceIsCreated(true)
 
@@ -72,16 +84,17 @@ export default function PaymentSetup(){
                         setComponentIsComplete({ first: false, second: false, third: false })
                         setInvoiceData(null)
                         setExistingInvoiceNumbers(null)
-                        setListItemsData(null)
+                        setLineItemsData(null)
 
-                        router.push(dashboardRoute)                        
+                        router.push(invoicePageRoute)                        
                     }, 3000)
                 }
             } catch (error) {
                 console.log(error)
+            } finally {
+                setIsLoading(false)
             }
         }
-
     }
 
     return(
@@ -127,13 +140,13 @@ export default function PaymentSetup(){
                         <p>Enable Recurring Payment</p>
                         <div 
                             onClick={() => setInvoiceData((prev: Invoice) => ({ ...prev, enableRecurringPayment: !prev.enableRecurringPayment }))}>
-                            <SwitchButton />
+                            <SwitchButton checked={invoiceData?.enableRecurringPayment} />
                         </div>
                     </div>
                     <div className="space-y-2">
                         <p className="text-stone-400 text-xs">Billing Cycle</p>
-                        <div className="border p-2 border-stone-300 z-10 bg-white text-black rounded-lg">
-                            <div className="flex items-center justify-between w-full cursor-pointer px-2" onClick={() => setFieldIsClicked(prev => ({ ...prev, billing: !prev.billing }))}>
+                        <div style={{ color: invoiceData?.enableRecurringPayment ? "black" : "#d6d3d1"}} className="border border-stone-300 p-2 z-10 bg-white rounded-lg">
+                            <div className="flex items-center justify-between w-full cursor-pointer px-2" onClick={handleBillingCycleToggle}>
                                 <p>{invoiceData?.billingCycle || 'Select Billing Cycle'}</p>
                                 {fieldIsClicked.billing ? <FaChevronUp /> : <FaChevronDown />}
                             </div>
@@ -161,13 +174,13 @@ export default function PaymentSetup(){
                         </div>
                         <div 
                             onClick={() => setInvoiceData((prev: Invoice) => ({ ...prev, enableAutoPay: !prev.enableAutoPay }))}>
-                            <SwitchButton />
+                            <SwitchButton checked={invoiceData?.enableAutoPay} />
                         </div>
                     </div>
                     <div className="space-y-2">
                         <p className="text-stone-400 text-xs">First Payment Date</p>
-                        <div className={`flex items-center border border-stone-300 px-2 z-10 bg-white text-black rounded-lg gap-2`}>
-                            <input value={invoiceData?.firstBillingDate ?? ""} onChange={(e) => setInvoiceData((prev: Invoice) => ({...prev, firstBillingDate: e.target.value}))} className={`border-0 p-2 outline-0 w-full`} type="date" placeholder="MM/DD/YYYY" />
+                        <div style={{ color: invoiceData?.enableRecurringPayment ? "black" : "#d6d3d1"}} className={`flex items-center border border-stone-300 px-2 z-10 bg-white rounded-lg gap-2`}>
+                            <input value={invoiceData?.firstBillingDate ? formatDateForInput(invoiceData?.firstBillingDate) : ""} onChange={(e) => setInvoiceData((prev: Invoice) => ({...prev, firstBillingDate: e.target.value}))} className={`border-0 p-2 outline-0 w-full`} type="date" placeholder="MM/DD/YYYY" disabled={!invoiceData?.enableRecurringPayment} />
                         </div>           
                     </div>
                 </div>                

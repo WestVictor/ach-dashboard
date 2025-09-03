@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
         const customers = await Customer.find({ userEmail: emailToken }).sort({ totalSpent: -1 })
 
         if (customers.length < 1){
-            return NextResponse.json({ message: "Customer data not available" }, { status: 500 })
+            return NextResponse.json({ message: "Customer data not available" }, { status: 200 })
         }
 
         return NextResponse.json({ customers }, { status: 200 })

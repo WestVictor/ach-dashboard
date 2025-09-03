@@ -7,20 +7,34 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import Oval from "react-loading-icons/dist/esm/components/oval";
 import { FaCheckCircle } from "react-icons/fa";
-import { emailRegex, passwordRegex, themeColour, validReferralCodes } from "@/utils/data";
+import { emailRegex, passwordRegex } from "@/utils/data";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { verifyOTPRoute } from "@/utils/routeMap";
 
 export default function RegisterPage() {
     const [ input, setInput ] = useState({fullName: "West", email: "victorwaribokowest@gmail.com", password: "Belema&uniben123", passwordCheck: "Belema&uniben123", referral: "", business: "", agreement: false})
     const [ message, setMessage ] = useState({emailMessage: "", passwordMessage: "", referralMessage: ""})
     const [ formIsValid, setFormIsValid ] = useState(false)
     const [ isLoading, setIsLoading ] = useState(false)
+    const [ referralCodes, setReferralCodes ] = useState<string[]>()
     const [ referralIsValid, setReferralIsValid ] = useState(false)
     const [ errorMessage, setErrorMessage ] = useState("")
 
     const router = useRouter()
-    const validReferrals = validReferralCodes()
+
+    useEffect(() => {
+        const fetchCodes = async () => {
+            const res = await fetch("/api/auth/user/referral-codes")
+
+            if (res.ok){
+                const data = await res.json()
+                setReferralCodes(data.codes)
+            }
+        }
+        fetchCodes()
+    }, [])
+
     const { setTempData } = useAuth()
 
     useEffect(() => {
@@ -42,7 +56,7 @@ export default function RegisterPage() {
     }, [input.password, input.passwordCheck])
 
     useEffect(() => {
-        if (validReferrals.includes(input.referral)) {
+        if (referralCodes?.includes(input.referral)) {
             setReferralIsValid(true);
             setMessage(prev => ({ ...prev, referralMessage: "Success! You will receive a bonus reward after signing up" }));
         } else if (input.referral !== "") {
@@ -96,7 +110,7 @@ export default function RegisterPage() {
 
             if(res.ok){
                 setTempData(formData)
-                router.push(`/auth/register/verify-otp?email=${encodeURIComponent(input.email)}`)
+                router.push(`${verifyOTPRoute}?email=${encodeURIComponent(input.email)}`)
 
                 setInput({fullName: "", email: "", password: "", passwordCheck: "", referral: "", business: "", agreement: false})
                 setMessage({emailMessage: "", passwordMessage: "", referralMessage: ""})
@@ -144,7 +158,7 @@ export default function RegisterPage() {
                     
                 <div className="text-sm flex justify-between">
                     <p onClick={(e) => setInput(prev => ({...prev, agreement: !prev.agreement}))} className="space-x-1 cursor-pointer">
-                        <input type="checkbox" onClick={(e) => setInput(prev => ({...prev, agreement: !prev.agreement}))} checked={input.agreement} className={`bg-[#009689] cursor-pointer`}/>
+                        <input type="checkbox" onChange={(e) => setInput(prev => ({...prev, agreement: !prev.agreement}))} checked={input.agreement} className={`bg-[#009689] cursor-pointer`}/>
                         <span>I agree to the <span className={`text-[#009689]`}>Terms & Conditions and Privacy Policy</span></span>
                     </p>
                 </div>

@@ -54,6 +54,15 @@ export default function TransactionTrendChart({ dateData, revenueData }: { dateD
         grid={{ vertical: false, horizontal: true }}
         // margin={{ top: 20, right: 30, left: 60, bottom: 60 }}
         sx={{
+          fontFamily: (theme) => theme.typography.fontFamily,
+          '.MuiChartsAxis-tickLabel': {
+            fontSize: 12,
+            fontWeight: 500,
+          },
+          '.MuiChartsAxis-label': {
+            fontSize: 14,
+            fontWeight: 'bold',
+          },
           '.MuiChartsAxis-line': {
             stroke: '#d3d3d3',
           },

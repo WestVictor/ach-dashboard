@@ -1,22 +1,25 @@
 "use client"
 import Input from "@/components/input"
 import { invoiceContextUse } from "@/context/InvoiceContext"
-import { formatCurrency } from "@/utils/helpers"
+import { formatCurrency, formatDateForInput } from "@/utils/helpers"
 import { useEffect, useState } from "react"
 import { FaMinus, FaPlus } from "react-icons/fa"
-import { Invoice, ListItem } from "./interface/invoice-interface"
+import { Invoice, LineItem } from "./interface/invoice-interface"
 import ResetContinueButton from "@/components/reset-continue-buttons"
 import ErrorMessage from "@/components/error-message"
 
-export default function InvoiceDetails(){
+export default function InvoiceDetails({ invoice }: { invoice?: Invoice}){
     const [ errorMessage, setErrorMessage ] = useState("")
 
-    const { invoiceData, setInvoiceData, setComponentPage, setComponentIsComplete, listItemsData, setListItemsData } = invoiceContextUse()
+    const { invoiceData, setInvoiceData, setComponentPage, setComponentIsComplete, lineItemsData, setLineItemsData } = invoiceContextUse()
 
-    const listItemsLength = listItemsData?.length;
+    const lineItemsLength = lineItemsData?.length;
 
-    const handleListItemsChange = (index: number, key: keyof ListItem, value: string | number) => {
-        setListItemsData((prev: any) => {
+    useEffect(() => {
+        setComponentIsComplete((prev: any) => ({...prev, third: false}))
+    }, [])
+    const handleLineItemsChange = (index: number, key: keyof LineItem, value: string | number) => {
+        setLineItemsData((prev: any) => {
             const updated = [...prev];
             const item = { ...updated[index], [key]: value };
             item.total = (item.quantity ?? 0) * (item.unitPrice ?? 0);
@@ -26,47 +29,44 @@ export default function InvoiceDetails(){
     }
 
     useEffect(() => {
-        const total = listItemsData?.reduce(
-            (sum: any, item: any) => sum + (item.quantity * item.unitPrice),
-            0
-        );
-        setInvoiceData((prev: Invoice) => ({...prev, listItems: listItemsData, grandTotal: total}))
-    }, [listItemsData])
+        const total = lineItemsData?.reduce((sum: any, item: any) => sum + (item.quantity * item.unitPrice), 0);
+        setInvoiceData((prev: Invoice) => ({...prev, lineItems: lineItemsData, grandTotal: total}))
+    }, [lineItemsData])
 
     useEffect(() => {
-        setListItemsData((prev: any) => {
+        setLineItemsData((prev: any) => {
             const newData = [...(prev || [{ name: "", quantity: 0, unitPrice: 0, total: 0 }])];
-            if (newData.length < listItemsLength) {
-                for (let i = newData.length; i < listItemsLength; i++) {
+            if (newData.length < lineItemsLength) {
+                for (let i = newData.length; i < lineItemsLength; i++) {
                     newData.push({ name: "", quantity: 0, unitPrice: 0, total: 0 });
                 }
-            } else if (newData.length > listItemsLength) {
-                newData.length = listItemsLength;
+            } else if (newData.length > lineItemsLength) {
+                newData.length = lineItemsLength;
             }
             return newData;
         });
     }, []);
 
-    const addListItem = () => {
-        setListItemsData((prev: any) => [
+    const addLineItem = () => {
+        setLineItemsData((prev: any) => [
             ...prev,
             { name: "", quantity: 0, unitPrice: 0, total: 0 }
         ]);
     };
 
-    const removeListItem = () => {
-        setListItemsData((prev: any) => prev.slice(0, -1));
+    const removeLineItem = () => {
+        setLineItemsData((prev: any) => prev.slice(0, -1));
     };
 
     const handleResetForm = () => {
         setInvoiceData((prev: Invoice) => ({ ...prev, issueDate: undefined, dueDate: undefined }))
-        setListItemsData([{ name: "", quantity: 0, unitPrice: 0, total: 0 }])
+        setLineItemsData([{ name: "", quantity: 0, unitPrice: 0, total: 0 }])
     }
 
     const handleContinueButton = () => {
         const isListInvalid = 
-            listItemsData?.length === 0 || 
-            listItemsData?.some((item: any) => 
+            lineItemsData?.length === 0 || 
+            lineItemsData?.some((item: any) => 
                 !item.name.trim() ||
                 item.quantity === 0 ||
                 item.unitPrice === 0
@@ -93,13 +93,21 @@ export default function InvoiceDetails(){
                     <div className="space-y-2">
                         <p className="text-stone-400 text-xs">Issue Date</p>
                         <div className={`flex items-center border border-stone-300 px-2 z-10 bg-white text-black rounded-lg gap-2`}>
-                            <input value={invoiceData.issueDate ?? ""} onChange={(e) => setInvoiceData((prev: Invoice) => ({...prev, issueDate: e.target.value}))} className={`border-0 p-2 outline-0 w-full`} type="date" placeholder="MM/DD/YYYY" />
+                            <input 
+                                value={invoiceData?.issueDate ? formatDateForInput(invoiceData?.issueDate) : ""} 
+                                onChange={(e) => setInvoiceData((prev: Invoice) => ({...prev, issueDate: e.target.value}))} 
+                                className={`border-0 p-2 outline-0 w-full`} 
+                                type="date" placeholder="MM/DD/YYYY" />
                         </div>           
                     </div>
                     <div className="space-y-2">
                         <p className="text-stone-400 text-xs">Due Date</p>
                         <div className={`flex items-center border border-stone-300 px-2 z-10 bg-white text-black rounded-lg gap-2`}>
-                            <input value={invoiceData.dueDate ?? ""} onChange={(e) => setInvoiceData((prev: Invoice) => ({...prev, dueDate: e.target.value}))} className={`border-0 p-2 outline-0 w-full`} type="date" placeholder="MM/DD/YYYY" />
+                            <input 
+                                value={invoiceData?.dueDate ? formatDateForInput(invoiceData?.dueDate) : ""} 
+                                onChange={(e) => setInvoiceData((prev: Invoice) => ({...prev, dueDate: e.target.value}))} 
+                                className={`border-0 p-2 outline-0 w-full`} 
+                                type="date" placeholder="MM/DD/YYYY" />
                         </div>
                     </div>
                     <div className="p-2 rounded-md border border-stone-300">
@@ -110,25 +118,25 @@ export default function InvoiceDetails(){
                             <p>Unit Price</p>
                             <p>Total</p>
                         </div>
-                        {invoiceData?.listItems?.map((item: ListItem, i: number) => (
+                        {invoiceData?.lineItems?.map((item: LineItem, i: number) => (
                             <div key={i}>
                                 <div className="flex justify-between items-center *:text-center *:w-1/4 text-xs mt-5 gap-4">
                                     <Input 
                                         value={item.name}
                                         placeholder=" "
-                                        onChange={(e) => handleListItemsChange(i, "name", e.target.value)}
+                                        onChange={(e) => handleLineItemsChange(i, "name", e.target.value)}
                                     />
                                     <Input 
                                         type="number"
                                         value={item.quantity}
                                         placeholder=" "
-                                        onChange={(e) => handleListItemsChange(i, "quantity",  parseFloat(e.target.value) || 0)}
+                                        onChange={(e) => handleLineItemsChange(i, "quantity",  parseFloat(e.target.value) || 0)}
                                     />
                                     <Input 
                                         type="number"
                                         value={item.unitPrice}
                                         placeholder=" "
-                                        onChange={(e) => handleListItemsChange(i, "unitPrice",  parseFloat(e.target.value) || 0)}
+                                        onChange={(e) => handleLineItemsChange(i, "unitPrice",  parseFloat(e.target.value) || 0)}
                                     />
                                     <div className="font-semibold">
                                         {formatCurrency(item.total)}
@@ -137,11 +145,11 @@ export default function InvoiceDetails(){
                             </div>
                         ))}
                         <div className="flex items-center gap-2 *:bg-stone-100 *:p-2 *:mt-2 *:rounded-md *:w-fit *:cursor-pointer">
-                            <div onClick={addListItem}>
+                            <div onClick={addLineItem}>
                                 <FaPlus />
                             </div>
-                            {listItemsData?.length > 1 && (
-                                <div onClick={removeListItem}>
+                            {lineItemsData?.length > 1 && (
+                                <div onClick={removeLineItem}>
                                     <FaMinus />
                                 </div>
                             )}
@@ -154,7 +162,7 @@ export default function InvoiceDetails(){
                 </div>
                 <ErrorMessage errorMessage={errorMessage} />
             </div>
-            <ResetContinueButton handleContinueButton={handleContinueButton} handleResetFormButton={handleResetFormButton} />
+            <ResetContinueButton handleContinueButton={handleContinueButton} handleResetFormButton={handleResetForm} />
         </div>
     )
 }

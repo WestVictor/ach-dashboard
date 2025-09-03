@@ -1,8 +1,13 @@
-import { dateRegex, invoiceRegex } from "@/utils/data";
+import { billingCycleOptions, invoiceStatusOptions, paymentMethodOptions } from "@/pages/InvoicePages/interface/invoice-interface";
+import { invoiceRegex, isValidDate } from "@/utils/data";
 import mongoose from "mongoose"; 
 
 const invoiceSchema = new mongoose.Schema({
     email: {
+        type: String,
+        required: true
+    },
+    nameOfCustomer: {
         type: String,
         required: true
     },
@@ -18,7 +23,7 @@ const invoiceSchema = new mongoose.Schema({
             validator: function(value: string) {
                 return invoiceRegex.test(value)
             },
-            message: (props: any) => `${props.value} is not a valid invoice number! It should match INV- followed by 4 digits.`
+            message: (props: any) => `${props.value} is not a valid invoice number! It should match INV-[4 digits]-R[]?`
         },
     },
     issueDate: {
@@ -26,7 +31,7 @@ const invoiceSchema = new mongoose.Schema({
         required: true,
         validate: {
             validator: function(value: string) {
-                return dateRegex.test(value)
+                return isValidDate(value)
             },
             message: (props: any) => `${props.value} is not a date! It should match MM/DD/YYYY`
         },
@@ -36,22 +41,22 @@ const invoiceSchema = new mongoose.Schema({
         required: true,
         validate: {
             validator: function(value: string) {
-                return dateRegex.test(value)
+                return isValidDate(value)
             },
             message: (props: any) => `${props.value} is not a date! It should match MM/DD/YYYY`
         },
     },
     firstBillingDate: {
         type: String,
-        required: true,
+        // required: true,
         validate: {
             validator: function(value: string) {
-                return dateRegex.test(value)
+                return isValidDate(value)
             },
             message: (props: any) => `${props.value} is not a date! It should match MM/DD/YYYY`
         },
     },
-    listItems: [{
+    lineItems: [{
         name: { type: String, required: true },
         quantity: { type: Number, required: true },
         unitPrice: { type: Number, required: true },
@@ -64,23 +69,21 @@ const invoiceSchema = new mongoose.Schema({
     paymentMethod: {
         type: String,
         required: true,
-        enum: ["bank transfer", "credit card", "debit card"]
+        enum: [...paymentMethodOptions]
     },
     enableRecurringPayment: {type: Boolean, default: false},
     enableAutoPay: {type: Boolean, default: false},
     billingCycle: {
         type: String,
-        required: true,
-        enum: ["daily", "weekly", "biweekly", "monthly", "bimonthly"]
+        // required: true,
+        enum: [...billingCycleOptions]
     },
     status: {
         type: String,
         required: true,
-        enum: ["pending", "overdue", "paid"]
-    },  
-    createdAt: { type: Date, default: Date.now },
-    updatedAt: { type: Date, default: Date.now },
-})
+        enum: [...invoiceStatusOptions]
+    }
+}, { timestamps: true })
 
 const Invoice = mongoose.models.Invoice || mongoose.model("Invoice", invoiceSchema)
 

@@ -3,6 +3,7 @@ import LinearGradient from "@/components/linear-gradient";
 import PaymentSuccessNotification from "@/components/payment-success-notification";
 import ToastNotification from "@/components/toast-notification";
 import { initialBankAccountDetails, paymentContextUse } from "@/context/PaymentContext";
+import { getUser } from "@/context/UserContext";
 import { formatCurrency } from "@/utils/helpers";
 import { dashboardRoute } from "@/utils/routeMap";
 import Image from "next/image";
@@ -20,7 +21,8 @@ export default function PaymentSummary(){
     const [ paymentComplete, setPaymentComplete ] = useState(false)
 
     const { bankAccountDetails, paymentDetails, customerDetails, setComponentPage, setComponentIsComplete, setCustomerDetails, setPaymentDetails, setBankAccountDetails } = paymentContextUse()
-    
+    const { fetchUserData } = getUser()
+
     const handleEditDetails = () => {
         editButtonDisabled ? null : setComponentPage(0)
     }
@@ -53,11 +55,15 @@ export default function PaymentSummary(){
                     setCustomerDetails({ name: "", email: "", mobileNumber: "" }) 
                     setPaymentDetails({ amount: "", description: "" }) 
                     setBankAccountDetails(initialBankAccountDetails)
-                    router.push(dashboardRoute)                    
+                    router.push(dashboardRoute)    
+                    fetchUserData()                
                 }, 2000)
             }
         } catch (error) {
             console.log(error)
+        } finally {
+            setIsLoading(false)
+            setEditButtonDisabled(false)
         }
     }
 
@@ -71,7 +77,6 @@ export default function PaymentSummary(){
                     <p className="text-sm">Redirecting to dashboard</p>
                 </div>            
             </div>
-
         : <div className="w-[150%] relative">
             <div className="bg-white p-5 rounded-md relative space-y-5">
                 <h2 className="font-semibold w-full">Payment Summary</h2>

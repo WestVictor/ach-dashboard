@@ -18,14 +18,14 @@ export async function POST(req: NextRequest){
         if (otps.length === 0){
             await Otp.create({ otp, email })
         } else {
-            return NextResponse.json({message: "Email Already in Use"}, { status: 400 })
+            return NextResponse.json({message: "We have already sent an OTP to this email address"}, { status: 400 })
         }
 
-        await sendEmail(email, fullName, otp)
+        await sendEmail(email, otp, fullName)
 
         const hashedPassword = await bcrypt.hash(password, 10)
         
-        await connectMongoDB()
+        // await connectMongoDB()
         const tempUsers = await TempUser.find({ email: email });
 
         if (tempUsers.length === 0){

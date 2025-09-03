@@ -21,7 +21,7 @@ export async function POST(req: NextRequest){
         const users = await User.find({ email: email });
 
         if (users.length === 0){
-            await User.create({ fullName, email, password, referralCode, business })
+            await User.create({ fullName, email, password, referralCode, business, role: "user" })
         } else {
             return NextResponse.json({message: "Email Already in Use"}, { status: 400 })
         }

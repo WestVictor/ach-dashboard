@@ -8,15 +8,35 @@ import { FaRegCircle, FaRegCircleDot } from "react-icons/fa6";
 import { invoiceContextUse } from "@/context/InvoiceContext";
 import CustomerDetails from "./CustomerDetails";
 import InvoiceDetails from "./InvoiceDetails";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import PaymentSetup from "./PaymentSetup";
+import { Types } from "mongoose";
+import { Invoice } from "./interface/invoice-interface";
+import { getUser } from "@/context/UserContext";
 
-export default function CreateInvoice(){
+export default function CreateInvoice({ id }: { id?: Types.ObjectId | string}){
     const router = useRouter()
-    const { componentPage, setComponentPage, componentIsComplete, existingInvoiceNumbers, setExistingInvoiceNumbers, setInvoiceData } = invoiceContextUse()
+    const { setActiveNavItem } = getUser()
+    
+    useEffect(() => {
+        setActiveNavItem(2)
+    }, [])
+    const { componentPage, setComponentPage, componentIsComplete, existingInvoiceNumbers, setExistingInvoiceNumbers, setInvoiceData, setComponentIsComplete, setLineItemsData } = invoiceContextUse()
     
     const headings = ["Customer Details", "Invoice Details", "Payment & Recurring Step"]
+
+    const [ existingInvoice, setExistingInvoice ] = useState<Invoice>()
     
+    const handleGoBack = () => {
+        setComponentPage(0)
+        setComponentIsComplete({ first: false, second: false, third: false })
+        setInvoiceData(null)
+        setExistingInvoiceNumbers(null)
+        setLineItemsData(null)
+
+        router.back()
+    }
+
     const handleComponentHeaderClick = (index: number, isComplete: boolean) => {
         if (isComplete){
             setComponentPage(index)
@@ -67,15 +87,29 @@ export default function CreateInvoice(){
     useEffect(() => {
         handleLoadInvoices()
     }, [])
+
+    useEffect(() => {
+        const fetchExistingInvoice = async () => {
+            if(id){
+                const res = await fetch(`/api/invoice?id=${id}`)
+
+                if(res.ok){
+                    const data = await res.json()
+                    setExistingInvoice(data.invoice)
+                }
+            }            
+        }
+        fetchExistingInvoice()
+    }, [id])
     
     return (
         <DashboardFrame routeMap={[
             { name: "Invoice Management", path: invoicePageRoute },
-            { name: "Create an Invoice", path: createInvoiceRoute }
+            { name: id ? "Edit an Invoice" : "Create an Invoice", path: id ? "" : createInvoiceRoute }
         ]}>
             <div className="mt-10">
                 <div className="text-xl flex items-center gap-2">
-                    <div onClick={() => router.back()} className="bg-white p-3 flex items-center justify-center cursor-pointer"><FaChevronLeft /></div>
+                    <div onClick={handleGoBack} className="bg-white p-3 flex items-center justify-center cursor-pointer"><FaChevronLeft /></div>
                     <h2 className="font-semibold text-2xl">Create an Invoice</h2>
                 </div>
                 <div className="flex gap-10 items-center bg-white p-3 mt-5 rounded-md">
@@ -95,9 +129,9 @@ export default function CreateInvoice(){
                     })}
                 </div>
                 <div className="mt-5 w-96 *:rounded-lg">
-                    { componentPage === 0 && <CustomerDetails /> }
-                    { componentPage === 1 && <InvoiceDetails /> }
-                    { componentPage === 2 && <PaymentSetup /> } 
+                    { componentPage === 0 && <CustomerDetails invoice={existingInvoice} /> }
+                    { componentPage === 1 && <InvoiceDetails invoice={existingInvoice} /> }
+                    { componentPage === 2 && <PaymentSetup invoice={existingInvoice} /> } 
                 </div>
             </div>
         </DashboardFrame>

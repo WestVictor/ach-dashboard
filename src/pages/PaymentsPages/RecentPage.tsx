@@ -10,31 +10,37 @@ import Image from "next/image";
 import { formatCurrency, formatDate } from "@/utils/helpers";
 import Link from "next/link";
 import { makePaymentRoute, paymentsPageRoute } from "@/utils/routeMap";
+import { Payment, PaymentStatus } from "./interfaces/payment-interface";
 
-export interface Payment{
-    email: string,
-    customerEmail: string,
-    amount: Number
-    description?: string,
-    status: "Success" | "Failure",
-    createdAt?: string
+type PaymentIdentifier = Payment & {
+    customerName: string,
+    customerImageUrl: string
+}
+
+const itemStatusColour = (value: PaymentStatus, bg?: boolean) =>{
+    switch (value) {
+        case "Pending":
+            return bg ? "#FAB02014" : "#FAB020"
+        case "Success":
+            return bg ? "#037B3F14" : "#037B3F"
+        case "Failure":
+            return bg ? "#da222e14" : "#da222e"
+        default:
+            return "#000"
+    }
 }
 
 export default function RecentPage(){
     const [ searchInput, setSearchInput ] = useState()
-    const [ recentPayments, setRecentPayments ] = useState<Payment[]>()
-    const [ customerUrls, setCustomerUrls ] = useState<string[]>([""])
-    const [ customerNames, setCustomerNames ] = useState<string[]>([""])
+    const [ recentPayments, setRecentPayments ] = useState<PaymentIdentifier[]>()
     
     const handleRecentPaymentLoad = async () => {
         try {
             const res = await fetch("/api/payments/recent-payments")
 
-            const data = await res.json()
             if (res.ok){
+                const data = await res.json()
                 setRecentPayments(data.payments)
-                setCustomerUrls(data.customerUrls)
-                setCustomerNames(data.customerNames)
             }
         } catch (error) {
             console.log(error)
@@ -61,7 +67,7 @@ export default function RecentPage(){
                 </Link>
             </div>
             <div className="mt-10 flex justify-between">
-                <h2>Recent Payment</h2>
+                <h2>Recent Payments</h2>
                 <div className="flex gap-2 items-center justify-center">
                     <Input className="placeholder:text-stone-800" value={searchInput} placeholder="Search" icon={<CiSearch className="text-black text-base" />} />
                     <div className="bg-white px-2 rounded-md border border-stone-300 flex items-center justify-center h-full"><IoFunnelOutline /></div>
@@ -79,22 +85,22 @@ export default function RecentPage(){
                     return (
                         <div key={item.customerEmail} className={`flex justify-between p-3 *:w-40`} style={{ backgroundColor: ( index % 2 !== 0) ? "#f5f5f4" : "white" }}>
                             <div className="flex items-center gap-3 w-fit">
-                                <Image src={customerUrls[index]} alt={item.description || ""} width={35} height={35} className="rounded-full object-cover" style={{ aspectRatio: '1/1' }} />
-                                <p>{customerNames[index]}</p>
+                                <Image src={item?.customerImageUrl} alt={item.description ?? "A customer"} width={35} height={35} className="rounded-full object-cover" style={{ aspectRatio: '1/1' }} />
+                                <p>{item?.customerName}</p>
                             </div>
                             <p>{formatCurrency(+item.amount)}</p>
                             <p>{formatDate(item.createdAt || "..")}</p>
                             <div className="flex items-center justify-start">
                                 <div style={{
-                                        backgroundColor: item.status === "Success" ? "#037B3F14": "#D92D2014",
-                                        color: item.status === "Success" ? "#037B3F": "#D92D20",
-                                    }} className={`rounded-full flex items-center justify-center px-3`}>{item.status}</div>
+                                        backgroundColor: itemStatusColour(item?.status, true),
+                                        color: itemStatusColour(item?.status),
+                                    }} className={`rounded-full flex items-center justify-center px-3`}>{item?.status}</div>
                             </div>
                             <p>View Details</p>
                         </div>
                     )
                 })}
-                {!recentPayments && <div className="py-5">No recent payments to see yet.</div>}
+                {recentPayments?.length == 0 && <div className="py-5 w-full flex justify-center">No recent payments to see yet.</div>}
             </div>
         </DashboardFrame>
     )

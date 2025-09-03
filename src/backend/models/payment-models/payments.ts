@@ -1,3 +1,4 @@
+import { paymentStatusOptions } from "@/pages/PaymentsPages/interfaces/payment-interface";
 import mongoose from "mongoose";
 
 const paymentSchema = new mongoose.Schema({
@@ -15,18 +16,13 @@ const paymentSchema = new mongoose.Schema({
     },
     description: {
         type: String,
-        required: false
     },
     status: {
         type: String,
-        enum: ["Success", "Failure"],
+        enum: [...paymentStatusOptions],
         required: true
-    },
-    createdAt: {
-        type: Date,
-        default: Date.now
     }
-})
+}, { timestamps: true })
 
 const Payment = mongoose.models.Payment || mongoose.model("Payment", paymentSchema);
 

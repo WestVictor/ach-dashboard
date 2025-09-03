@@ -7,25 +7,12 @@ import { FaPlus } from "react-icons/fa6";
 import { useEffect, useState } from "react";
 import { formatCurrency, formatDate } from "@/utils/helpers";
 import Image from "next/image";
-import TransactionStatus from "@/components/transaction-status";
 import TransactionTrendChart from "@/components/basic-line-chart";
 import { Customer } from "@/pages/CustomerPages/interface/customer-interface";;
 import Link from "next/link";
 import { createInvoiceRoute, makePaymentRoute } from "@/utils/routeMap";
-import { TransactionStatus as TStatus } from "../TransactionPages/interface/transaction-interface";
-
-interface Transaction{
-    date: string, 
-    description: string, 
-    amount: number, 
-    status: TStatus,
-    type: "payment" | "refund" | "invoice"
-}
-
-interface MonthlyStats{
-    dateData: string[], 
-    revenueData: number[]
-}
+import { Transaction, TransactionStatus as TransactionStatusType } from "../TransactionPages/interface/transaction-interface";
+import { MonthlyStats } from "./interfaces/stats-interface";
 
 export default function OverviewPage(){
     const [ overviewStats, setOverviewStats ] = useState({ totalPending: '..', totalCompleted: '..', transactionCount: '..', revenue: '..' })
@@ -39,9 +26,9 @@ export default function OverviewPage(){
             const res = await fetch("/api/transactions/daily-stats")
 
             if (res.ok){
-                const data = await res.json()
-                const { totalPending, totalCompleted, transactionCount, revenue } = data.stats
-                setOverviewStats({ totalPending: formatCurrency(totalPending), totalCompleted, transactionCount, revenue: formatCurrency(revenue) })
+                const { totalTransactionsToday, totalPendingPayments, totalCompletedInvoices } = await res.json()
+
+                setOverviewStats({ totalPending: formatCurrency(totalPendingPayments), totalCompleted: totalCompletedInvoices, transactionCount: totalTransactionsToday, revenue: '..' })
             } 
         } catch (error) {
             console.log(error)
@@ -54,7 +41,6 @@ export default function OverviewPage(){
 
             if (res.ok){
                 const data = await res.json()
-                console.log(data)
                 setTransactionInfo(data.transactions)
             }
         } catch (error) {
@@ -68,7 +54,7 @@ export default function OverviewPage(){
 
             if (res.ok){
                 const data = await res.json()
-                setMonthlyStats(data)
+                setMonthlyStats(data.monthlyStats)
             }
         } catch (error) {
             console.log(error)
@@ -93,6 +79,19 @@ export default function OverviewPage(){
         handleMonthlyStats()
         handleCustomerData()
     }, [])
+
+    const itemStatusColour = (value: TransactionStatusType, bg?: boolean) =>{
+        switch (value) {
+            case "pending":
+                return bg ? "#FAB02014" : "#FAB020"
+            case "paid":
+                return bg ? "#037B3F14" : "#037B3F"
+            case "overdue":
+                return bg ? "#da222e14" : "#da222e"
+            default:
+                return "#000"
+        }
+    }
 
     return(
         <DashboardFrame>
@@ -152,7 +151,7 @@ export default function OverviewPage(){
                            <span onClick={() => setviewAllIndex(prev => (prev == transactionInfo?.length) ? 3 : transactionInfo?.length ?? 3)} className="cursor-pointer underline text-[#009689]">{viewAllIndex == transactionInfo?.length ? "View less" : "View more"}</span>
                         </div>
                        <div className="mt-3"> 
-                            {transactionInfo && (
+                            {(transactionInfo &&  transactionInfo?.length > 0) && (
                                 <div className="flex justify-between w-full font-bold"> 
                                     <p>Date</p>
                                     <p>Description</p>
@@ -162,20 +161,24 @@ export default function OverviewPage(){
                             )}
 
                             {transactionInfo?.map((item, index) => (
-                                index < viewAllIndex && <div>
+                                index < viewAllIndex && <div key={index}>
                                     <div className="flex justify-between w-full *:w-full py-3" key={index}> 
                                         <p>{formatDate(item.date)}</p>
                                         <p className="text-xs">{item.description}</p>
-                                        <p className="text-end">{formatCurrency(item.amount)}</p>
-                                        <div className="ml-2"><TransactionStatus status={item.status} type={item.type} name={item.status} /></div>
+                                        <p className="text-end">{`${item.type == "refund" ? "+" : "-"}`+formatCurrency(item.amount)}</p>
+                                        <div className="ml-2 flex items-center justify-center rounded-full w-fit" 
+                                            style={{ background: itemStatusColour(item.status, true), 
+                                            color: itemStatusColour(item.status)}}>
+                                                {item.status[0].toUpperCase() + item.status.slice(1).toLowerCase()}
+                                        </div>
                                     </div>     
                                     {transactionInfo[index + 1] !== undefined && <hr className={`border-1 border-[#EAEAEA]`}/> }                                
                                 </div>
                             ))}                                
 
-                            {!transactionInfo && (
+                            {(!transactionInfo || transactionInfo?.length == 0) && (
                                 <div className="mt-5 col-span-4"> 
-                                No transactions available
+                                    No transactions available
                                 </div>
                             )}
                         </div>
@@ -186,17 +189,25 @@ export default function OverviewPage(){
                     <div className="flex-1">
                         <p className="font-bold mb-5">Top Customers</p>
                         {customerData?.slice(0, 5).map((item) => (
-                            <div className="">
-                                <div key={item.imageUrl} className="flex justify-between items-center py-3">
-                                    <div className="flex items-center gap-3">
-                                        <Image src={item.imageUrl ?? ''} alt={item.name} width={50} height={50} className="rounded-full object-cover" style={{ aspectRatio: '1/1' }} />
-                                        <p>{item.name}</p>
+                            <div>
+                                {item.totalSpent !== 0 && <div>
+                                    <div key={item.imageUrl} className="flex justify-between items-center">
+                                        <div className="flex items-center gap-3">
+                                            <Image src={item.imageUrl ?? ''} alt={item.name} width={50} height={50} className="rounded-full object-cover" style={{ aspectRatio: '1/1' }} />
+                                            <p>{item.name}</p>
+                                        </div>
+                                        <p>{formatCurrency(item.totalSpent)}</p>
                                     </div>
-                                    <p>{formatCurrency(item.totalSpent)}</p>
-                                </div>                     
-                                <hr className="border-1 border-[#EAEAEA]"/>           
+                                    <hr className="border-1 border-[#EAEAEA]"/> 
+                                </div>
+                                }                               
                             </div>
                         ))}
+                        {(!customerData || customerData?.length == 0) && (
+                            <div className="mt-5 col-span-4"> 
+                                No customers available
+                            </div>
+                        )}
                         <div className="absolute bottom-0 right-0"><Image src="/logo-fade-down.png" alt="Logo" width={100} height={100} /></div>
                     </div>
                 </div>

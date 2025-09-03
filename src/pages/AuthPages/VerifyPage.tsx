@@ -6,15 +6,19 @@ import { useEffect, useState } from "react";
 import OtpInput from 'react-otp-input';
 import Oval from "react-loading-icons/dist/esm/components/oval";
 import { useAuth } from "@/context/AuthContext";
-import { themeColour } from "@/utils/data";
+import { createNewPasswordRoute, loginRoute, verifyOTPRoute } from "@/utils/routeMap";
 
 export default function VerifyPage() {
     const searchParams = useSearchParams()
     const email = searchParams?.get("email")
+    const isForgotPassword = searchParams?.get('is-forgot-password')
+
     const router = useRouter()
     const { tempData } = useAuth()
 
-    const [ otp, setOtp ] = useState("")
+    const [ otp, setOtp ] = useState<string>("")
+    const [otpKey, setOtpKey] = useState(0);
+
     const [ formIsValid, setFormIsValid ] = useState(false)
     const [ isLoading, setIsLoading ] = useState(false)
     const [ errorMessage, setErrorMessage ] = useState("")
@@ -38,7 +42,7 @@ export default function VerifyPage() {
             })
             const data = await res.json()
 
-            if (res.ok){
+            if (res.ok && !isForgotPassword){
                 try {
                     const res = await fetch('/api/auth/register', {
                         method: "POST",
@@ -52,21 +56,25 @@ export default function VerifyPage() {
 
                     const data = await res.json()
                     if (res.ok){
-                        setIsLoading(false)
-                        router.push("/auth/login")
+                        setErrorMessage("")
+                        router.push(loginRoute)
                     } else {
                         setErrorMessage(data.message)
                     }
                 } catch (error) {
                     console.log(error)
+                } finally{
+                    setIsLoading(false)
                 }
+            } else if(res.ok && isForgotPassword){
+                router.push(`${createNewPasswordRoute}?email=${email}`)
             } else {
-                setIsLoading(false)
                 setErrorMessage(data.message)
             }
         } catch (error) {
-            setIsLoading(false)
             console.log(error)
+        } finally {
+            setIsLoading(false)
         }
     }
 
@@ -93,9 +101,10 @@ export default function VerifyPage() {
                     }) 
 
                     const data = await res.json()
-
-                    if(res.ok){
-                        router.push(`/auth/register/verify-otp?email=${encodeURIComponent(tempData.email)}`)
+                    if (res.ok){
+                        isForgotPassword ? 
+                            router.push(`${verifyOTPRoute}?email=${email}&is-forgot-password=true`) : 
+                            router.push(`${verifyOTPRoute}?email=${encodeURIComponent(tempData.email)}`)
                     } else{
                         setErrorMessage(data.message)
                     }
@@ -119,6 +128,7 @@ export default function VerifyPage() {
                     value={otp}
                     onChange={setOtp}
                     numInputs={6}
+                    key={otpKey}
                     renderSeparator={<span className="mx-2 text-gray-500">-</span>}
                     renderInput={(props) => (
                         <input

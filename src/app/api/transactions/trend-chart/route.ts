@@ -1,25 +1,32 @@
-import DailyStats from "@/backend/models/payment-models/daily-stats";
+import Transaction from "@/backend/models/payment-models/transactions";
 import { connectMongoDB } from "@/backend/mongodb";
-import { NextResponse } from "next/server";
+import { MonthlyStats } from "@/pages/DashboardPages/interfaces/stats-interface";
+import { endOfDay, startLast30Days } from "@/utils/data";
+import { formatDateDayMonth } from "@/utils/helpers";
+import { NextRequest, NextResponse } from "next/server";
 
-export async function GET(){
+export async function GET(request: NextRequest){
     try {
+        const emailToken = request.cookies.get('token')?.value
+        if(!emailToken) return NextResponse.json({ message: "You have been logged out. Log in again" }, { status: 500 })
+
         await connectMongoDB()
 
-        const stats = await DailyStats.find()
-        let dateData: string[] = []
-        let revenueData: number[] = []
+        const transactionsLast30Days = await Transaction.find({ 
+            email: emailToken,
+            date: { $gte: startLast30Days, $lte: endOfDay }
+        }).sort({ date: 1})
 
-        stats.forEach((item) => {
-            dateData.push(`${item.date.split(" ")[1]} ${item.date.split(" ")[2]}`)
-            revenueData.push(item.revenue)
-        })
+        let monthlyStats: MonthlyStats = { dateData: [], revenueData: [] }
 
-        if (stats.length < 1){
-            return NextResponse.json({ message: "Stats are not available" }, { status: 500 })
+        if (transactionsLast30Days.length > 0){
+            transactionsLast30Days.forEach((item) => {
+                monthlyStats.dateData.push(formatDateDayMonth(item.date))
+                monthlyStats.revenueData.push(item.amount)
+            })
         }
 
-        return NextResponse.json({ dateData, revenueData }, { status: 200 })
+        return NextResponse.json({ monthlyStats }, { status: 200})
     } catch (error) {
         console.log(error)
         return NextResponse.json({ message: "There was an error" }, { status: 500 })

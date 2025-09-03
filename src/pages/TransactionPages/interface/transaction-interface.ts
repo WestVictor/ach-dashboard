@@ -1,14 +1,20 @@
+import { PaymentMethod } from "@/pages/InvoicePages/interface/invoice-interface";
+
 export interface Transaction {
   email: string;
   customerEmail: string;
   date: Date;
   description?: string;
   amount: number;
-  paymentMethod: string;
+  paymentMethod: PaymentMethod;
   status: TransactionStatus;
-  type: "payment" | "refund" | "invoice";
+  type: TransactionType;
   createdAt?: Date;
   updatedAt?: Date;
 }
 
-export type TransactionStatus = "pending" | "paid" | "overdue"
+export const transactionStatusOptions = ["pending", "paid", "overdue"] as const
+export type TransactionStatus = typeof transactionStatusOptions[number]
+
+export const transactionTypeOptions = ["payment", "refund", "invoice"] as const
+export type TransactionType = typeof transactionTypeOptions[number]

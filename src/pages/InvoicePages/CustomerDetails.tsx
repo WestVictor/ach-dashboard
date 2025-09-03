@@ -9,47 +9,50 @@ import { Invoice } from "./interface/invoice-interface"
 import ResetContinueButton from "@/components/reset-continue-buttons"
 import ErrorMessage from "@/components/error-message"
 
-export default function CustomerDetails() {
-    const [ customersData, setCustomersData ] = useState<Customer[]>() // From DB
+export default function CustomerDetails({ invoice }: { invoice?: Invoice}) {
+    const [ customersData, setCustomersData ] = useState<Customer[]>() 
     const [ customerInputClick, setCustomerInputClick ] = useState(false)
     const [ errorMessage, setErrorMessage ] = useState("")
 
-    const { customerDetails, setCustomerDetails, setComponentPage, setComponentIsComplete, invoiceData, setInvoiceData } = invoiceContextUse()
-
-    const fetchCustomers = async () => {
-        try {
-            const res = await fetch("/api/transactions/customers")
-            const data = await res.json()
-            
-            if (res.ok){
-                setCustomersData(data.customers)
-            }
-        } catch (error) {
-            console.log(error)   
-        }
-    }
+    const { setCustomerDetails, setComponentPage, setComponentIsComplete, invoiceData, setInvoiceData } = invoiceContextUse()
 
     useEffect(() => {
+        setComponentIsComplete((prev: any) => ({...prev, second: false, third: false}))
+    }, [])
+
+    useEffect(() => {
+        if(invoice){
+            setInvoiceData({...invoice})
+        }
+    }, [invoice])
+
+    useEffect(() => {
+        const fetchCustomers = async () => {
+            try {
+                const res = await fetch("/api/transactions/customers")
+                const data = await res.json()
+                
+                if (res.ok){
+                    setCustomersData(data.customers)
+                }
+            } catch (error) {
+                console.log(error)   
+            }
+        }
         fetchCustomers()
     }, [])
 
     const handleSelectCustomer = (customer: Customer) => {
         setCustomerInputClick(false)
-        // setCustomerDetails({ name: customer.name, email: customer.email })
-        setInvoiceData((prev: Invoice) => ({...prev, nameOfCustomer: customer.name, email: customer.email}))
+        setInvoiceData((prev: Invoice) => ({...prev, nameOfCustomer: customer.name, customerEmail: customer.email}))
     }
 
     useEffect(() => {
-        if (!emailRegex.test(customerDetails.email) && customerDetails.email !== ""){
-            setErrorMessage("Input a valid email")
-        }
-        else {
-            setErrorMessage("")
-        }
-    }, [customerDetails.email])
+        !emailRegex.test(invoiceData?.customerEmail) ? setErrorMessage("Input a valid email") : setErrorMessage("")
+    }, [invoiceData?.customerEmail])
 
     const handleContinueButton = () => {
-        if (invoiceData?.email === "" || !emailRegex.test(invoiceData?.email)){
+        if (!emailRegex.test(invoiceData?.customerEmail) || invoiceData?.nameOfCustomer === ""){
             setErrorMessage("All fields must be completed before proceeding")
         } else {
             setErrorMessage("")
@@ -66,7 +69,7 @@ export default function CustomerDetails() {
                         <p className=" text-stone-400 text-xs">Select Customer</p>
                         <div className="border p-2 border-stone-300 z-10 bg-white text-black rounded-lg">
                             <div className="flex items-center justify-between w-full cursor-pointer px-2" onClick={() => setCustomerInputClick(prev => !prev)}>
-                                <p>{invoiceData?.nameOfCustomer ? invoiceData?.nameOfCustomer : 'Select Customer'}</p>
+                                <p>{'Select Customer'}</p>
                                 {customerInputClick ? <FaChevronUp /> : <FaChevronDown />}
                             </div>
                             {customerInputClick && <hr className="mt-2 border-stone-300 w-[100%]"/>}
@@ -80,10 +83,12 @@ export default function CustomerDetails() {
                             }
                         </div>                            
                     </div>
+                    <Input label="Customer Name" placeholder="Name of Customer (Auto Filled if Selected)" labelClassName="text-xs text-stone-400" space className="placeholder:text-black" onChange={(e) => {
+                        setInvoiceData((prev: Invoice) => ({...prev, nameOfCustomer: e.target.value}))
+                    }} value={invoiceData?.nameOfCustomer} />  
                     <Input label="Customer Email" placeholder="Email (Auto Filled if Selected)" labelClassName="text-xs text-stone-400" space className="placeholder:text-black" onChange={(e) => {
-                        // setCustomerDetails((prev: any) => ({...prev, email: e.target.value}));
-                        setInvoiceData((prev: Invoice) => ({...prev, email: e.target.value}))
-                    }} value={invoiceData?.email} />    
+                        setInvoiceData((prev: Invoice) => ({...prev, customerEmail: e.target.value}))
+                    }} value={invoiceData?.customerEmail} />    
                     <Input 
                         label="Billing Address (Optional)" placeholder="Enter Address" labelClassName="text-xs text-stone-400" space className="placeholder:text-black" 
                         onChange={(e) => {

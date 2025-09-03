@@ -19,8 +19,7 @@ export async function POST(req: NextRequest){
 
         const hashedPassword = await bcrypt.hash(password, 10)
 
-        user.password = hashedPassword
-        await user.save()
+        await User.updateOne({ email: email}, { password: hashedPassword})
         return NextResponse.json({ message: "Successfully changed password" }, { status: 200 })
     } catch (error) {
         return NextResponse.json({ message: "There was an error" }, { status: 500 })

@@ -1,3 +1,5 @@
+import { paymentMethodOptions } from "@/pages/InvoicePages/interface/invoice-interface"
+import { transactionStatusOptions, transactionTypeOptions } from "@/pages/TransactionPages/interface/transaction-interface"
 import mongoose from "mongoose"
 
 const transactionSchema = new mongoose.Schema({
@@ -20,18 +22,19 @@ const transactionSchema = new mongoose.Schema({
 
   paymentMethod: {
     type: String,
+    enum: [...paymentMethodOptions],
     required: true
   },  
 
   status: {
     type: String,
-    enum: ["pending", "paid", "overdue"],
+    enum: [...transactionStatusOptions],
     required: true
   },       
 
   type: {
     type: String,
-    enum: ["payment", "refund", "invoice"],
+    enum: [...transactionTypeOptions],
     required: true,
   },
 }, { timestamps: true })

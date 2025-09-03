@@ -3,6 +3,7 @@ import AuthFrame from "@/components/auth-frame";
 import Button from "@/components/button";
 import Input from "@/components/input";
 import PasswordInput from "@/components/password-input";
+import { getUser } from "@/context/UserContext";
 import { dashboardRoute } from "@/utils/routeMap";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -16,6 +17,8 @@ export default function LoginPage() {
     const [ isLoginAccurate, setLoginIsAccurate ] = useState(false)
 
     const router = useRouter()
+
+    const { fetchUserData } = getUser()
     
     const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault()
@@ -38,7 +41,7 @@ export default function LoginPage() {
 
             if(res.ok){
                 router.push(dashboardRoute)
-
+                fetchUserData()
                 setIsLoading(false)
                 setInput({email: "", password: "", remember: false})
                 setLoginIsAccurate(true)
@@ -71,7 +74,7 @@ export default function LoginPage() {
                 <PasswordInput label="Password" value={input.password} onChange={(e) => setInput(prev => ({...prev, password: e.target.value.trim()}))} />
                     
                 <div className="text-sm flex justify-between">
-                    <p onClick={(e) => setInput(prev => ({...prev, remember: !prev.remember}))} className="space-x-1 cursor-pointer"><input type="checkbox" onClick={(e) => setInput(prev => ({...prev, remember: !prev.remember}))} checked={input.remember} className={`bg-[#009689] cursor-pointer`}/><span>Remember me</span></p>
+                    <p onClick={(e) => setInput(prev => ({...prev, remember: !prev.remember}))} className="space-x-1 cursor-pointer"><input type="checkbox" onChange={(e) => setInput(prev => ({...prev, remember: !prev.remember}))} checked={input.remember} className={`bg-[#009689] cursor-pointer`}/><span>Remember me</span></p>
                     <Link href="/auth/login/forgot-password" className={`text-[#009689] cursor-pointer`}>Forgot Password?</Link>
                 </div>
 

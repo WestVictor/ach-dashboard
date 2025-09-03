@@ -1,6 +1,11 @@
-import mongoose, { models } from "mongoose";
+import mongoose, { models, Types } from "mongoose";
 
 const tempUserSchema = new mongoose.Schema({
+    // id: {
+    //     type: Types.ObjectId,
+    //     ref: "User",
+    //     required: true
+    // }, 
     fullName: {
         type: String,
         required: true

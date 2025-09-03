@@ -12,7 +12,7 @@ import { customerPageRoute } from "@/utils/routeMap";
 export default function ReviewAddNewCustomer(){
     const router = useRouter()
 
-    const { addNewCustomerDetails, setAddCustomerComponent, setAddCustomerComponentIsComplete, setCustomerNotification } = customerContextUse()
+    const { addNewCustomerDetails, setAddNewCustomerDetails, setAddCustomerComponent, setAddCustomerComponentIsComplete, setCustomerNotification } = customerContextUse()
 
     const [ toggleConfirmCustomerDetails, setToggleConfirmCustomerDetails ] = useState(false)
     const [ errorMessage, setErrorMessage ] = useState("")
@@ -34,6 +34,9 @@ export default function ReviewAddNewCustomer(){
 
                 if (res.ok){
                     setErrorMessage("")
+                    setAddCustomerComponent(0)
+                    setAddCustomerComponentIsComplete({ first: false, second: false, third: false, fourth: false})
+                    setAddNewCustomerDetails(null)
                     setCustomerNotification({ show: true, id: Math.random(), action: "add-customer" })
                     router.push(customerPageRoute)
                 } else {

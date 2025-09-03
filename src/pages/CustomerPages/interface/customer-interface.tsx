@@ -17,8 +17,8 @@ export interface Customer {
   paymentMethod: PaymentMethod;
   imageUrl?: string;
   totalSpent: number;
-  status: CustomerStatus;
-  verificationStatus: VerificationStatus; 
+  // status: CustomerStatus;
+  verificationStatus: CustomerStatus; 
   verificationDate: Date;
   enableRecurringPayment?: boolean;
   saveCustomer?: boolean;

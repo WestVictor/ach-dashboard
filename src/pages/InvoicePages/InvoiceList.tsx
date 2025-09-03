@@ -58,7 +58,7 @@ export default function InvoiceList(){
 
     const handleSearchList = (search: string) => {
         setInvoiceListDisplay(() => [...invoiceList].filter(item => {
-            return (item?.nameOfCustomer.toLowerCase())?.includes(search) || (item?.invoiceNumber.toLowerCase())?.includes(search)
+            return (item?.nameOfCustomer?.toLowerCase())?.includes(search) || (item?.invoiceNumber?.toLowerCase())?.includes(search)
         }))
     }
 
@@ -167,9 +167,9 @@ export default function InvoiceList(){
                             <p>Amount</p>
                             <p></p>
                         </div>
-                        {invoiceListDisplay?.map((item: any, index: number) => {
+                        {invoiceListDisplay?.map((item: Invoice, index: number) => {
                             return (
-                                <div key={item._id} className={`flex justify-between p-3 *:w-40`} style={{ backgroundColor: ( index % 2 !== 0) ? "#f5f5f4" : "white" }}>
+                                <div key={index} className={`flex justify-between p-3 *:w-40`} style={{ backgroundColor: ( index % 2 !== 0) ? "#f5f5f4" : "white" }}>
                                     <p>{item.invoiceNumber}</p>
                                     <p>{item.nameOfCustomer}</p>
                                     <div className="flex items-center justify-start">
@@ -180,7 +180,7 @@ export default function InvoiceList(){
                                     </div>
                                     <p>{formatCurrency(item.grandTotal)}</p>
                                     <div>
-                                        <InvoiceMenu status={item.status} />
+                                        <InvoiceMenu status={item.status} invoice={item} />
                                     </div>
                                 </div>
                             )

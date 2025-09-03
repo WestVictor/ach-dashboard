@@ -5,7 +5,7 @@ import DashboardFrame from "@/components/dashboard-frame";
 import ReviewAddNewCustomer from "@/components/review-add-new-customer";
 import { customerContextUse } from "@/context/CustomerContext";
 import { themeColour } from "@/utils/data";
-import { addNewCustomerRoute, customerPageRoute } from "@/utils/routeMap";
+import { customerPageRoute } from "@/utils/routeMap";
 import { redirect } from "next/navigation";
 import { FaCheckCircle, FaChevronLeft, FaRegCircle } from "react-icons/fa";
 import { FaRegCircleDot } from "react-icons/fa6";

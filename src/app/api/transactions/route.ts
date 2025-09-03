@@ -12,7 +12,7 @@ export async function GET(request: NextRequest){
         if (!emailToken) return NextResponse.json({ message: "User email not found" }, { status: 400 })
 
         let transactions = await Transaction.find({ email: emailToken }).sort({ date: -1 })
-
+        
         const customers = await Customer.find({ userEmail: emailToken})
 
         return NextResponse.json({ transactions, customers }, { status: 200 })
