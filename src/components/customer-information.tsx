@@ -46,7 +46,7 @@ export default function CustomerInformation(props: Customer){
     return <div className="space-y-5">
         <div className="border border-stone-200 rounded-xl w-fit p-3">
             <div className="flex items-center gap-3">
-                <Image src={props.imageUrl ?? ''} alt ={props.name} width={30} height={30} className="rounded-full object-cover" style={{ aspectRatio: '1/1' }}/>
+                <Image src={props.imageUrl || ""} alt ={props.name || ""} width={30} height={30} className="rounded-full object-cover" style={{ aspectRatio: '1/1' }}/>
                 <p className="capitalize">{props.name}</p>
             </div>
         </div>

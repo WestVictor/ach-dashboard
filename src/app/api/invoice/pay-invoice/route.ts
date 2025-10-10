@@ -3,6 +3,7 @@ import Invoice from "@/backend/models/invoice-models/invoices";
 import { NextRequest, NextResponse } from "next/server";
 import { sendReminderEmail } from "../../auth/register/send-otp/resend";
 import { invoicePaymentLink } from "@/utils/routeMap";
+import Transaction from "@/backend/models/payment-models/transactions";
 
 export async function POST(request: NextRequest){
     try {
@@ -17,6 +18,8 @@ export async function POST(request: NextRequest){
             if(paymentSuccess){
                 await User.updateOne({ email: data.email }, { balance: user.balance - parseFloat(data.grandTotal) })
                 await Invoice.updateOne({ _id: data._id }, { status: "paid" })
+
+                await Transaction.updateOne({ transactionID: data._id.toString() },{ status: "paid" })
 
                 await sendReminderEmail(data, invoicePaymentLink, true)
                 return NextResponse.json({ message: "Invoice payment successful"}, { status: 200})

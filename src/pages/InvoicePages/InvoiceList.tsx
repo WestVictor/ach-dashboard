@@ -12,6 +12,7 @@ import Link from "next/link";
 import { invoiceContextUse } from "@/context/InvoiceContext";
 import { themeColour } from "@/utils/data";
 import { MdCheckBox, MdCheckBoxOutlineBlank } from "react-icons/md";
+import { useAuth } from "@/context/AuthContext";
 
 const itemStatusColour = (value: InvoiceStatus, bg?: boolean) =>{
     switch (value) {
@@ -27,6 +28,7 @@ const itemStatusColour = (value: InvoiceStatus, bg?: boolean) =>{
 }
 
 export default function InvoiceList(){
+    const { isMobile } = useAuth()
     const { invoiceList, setInvoiceList } = invoiceContextUse()
     
     const [ invoiceListDisplay, setInvoiceListDisplay ] = useState<Invoice[]>()
@@ -53,8 +55,6 @@ export default function InvoiceList(){
     useEffect(() => {
         handleInvoiceDisplay()
     }, [])
-
-
 
     const handleSearchList = (search: string) => {
         setInvoiceListDisplay(() => [...invoiceList].filter(item => {
@@ -98,34 +98,34 @@ export default function InvoiceList(){
                                     { name: "Invoice Page", path: invoicePageRoute }
                                 ]}>
             <div>
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col md:flex-row items-center justify-between gap-5 md:gap-0">
                     <div className="space-y-2">
                         <h2 className="font-semibold text-xl">Invoice Management</h2>
-                        <p className="text-stone-400 text-sm">Create, manage, and track your invoices effortlessly.</p>
+                        {!isMobile && <p className="text-stone-400 text-sm">Create, manage, and track your invoices effortlessly.</p>}
                     </div>     
                     <Link href={createInvoiceRoute}><LinearGradient className="w-fit gap-2"><p>Create a New Invoice</p><FaPlus /></LinearGradient></Link>               
                 </div>
-                <div className="mt-10 flex justify-between items-center *:flex *:justify-between *:items-center *:p-3 *:w-64 *:rounded-lg *:border-[1.5] *:border-[#009689]">
+                <div className="mt-10 flex justify-between items-center *:flex *:justify-between *:items-center md:*:p-3 md:*:w-64 *:rounded-lg md:*:border-[1.5] md:*:border-[#009689] text-center md:text-start">
                     <div>
-                        <div className="space-y-3">
+                        <div className="md:space-y-3">
                             <h2>Total Paid</h2>
-                            <p className="text-xl font-semibold">{formatCurrency(totalStats?.totalPaid || 0)}</p>
+                            <p className="text-lg md:text-xl font-semibold">{formatCurrency(totalStats?.totalPaid || 0)}</p>
                         </div>
-                        <FaChevronRight />
+                        {!isMobile && <FaChevronRight />}
                     </div>
                     <div>
-                        <div className="space-y-3">
+                        <div className="md:space-y-3">
                             <h2>Total Pending</h2>
-                            <p className="text-xl font-semibold">{formatCurrency(totalStats?.totalPending || 0)}</p>
+                            <p className="text-lg md:text-xl font-semibold">{formatCurrency(totalStats?.totalPending || 0)}</p>
                         </div>
-                        <FaChevronRight />
+                        {!isMobile && <FaChevronRight />}
                     </div>
                     <div>
-                        <div className="space-y-3">
+                        <div className="md:space-y-3">
                             <h2>Total Overdue</h2>
-                            <p className="text-xl font-semibold">{formatCurrency(totalStats?.totalOverdue || 0)}</p>
+                            <p className="text-lg md:text-xl font-semibold">{formatCurrency(totalStats?.totalOverdue || 0)}</p>
                         </div>
-                        <FaChevronRight />
+                        {!isMobile && <FaChevronRight />}
                     </div>
                 </div>
                 <div className="mt-10">
@@ -159,29 +159,39 @@ export default function InvoiceList(){
                             </div>}
                         </div>
                     </div>
-                    <div className="my-5">
-                        <div className="flex justify-between bg-white p-3 *:w-40 border-b border-stone-300">
-                            <p>Recipient Name</p>
+                    {isMobile && <div className="text-[0.6rem] flex items-center justify-end gap-3 mt-5 mb-2">
+                        <p className="text-[#037B3F]">Paid</p>
+                        <p className="text-[#FAB020]">Pending</p>
+                        <p className="text-[#da222e]">Overdue</p>
+                    </div>}
+                    <div>
+                        <div className="flex justify-between bg-white p-3 md:*:w-40 border-b border-stone-300">
+                            <p>Recipient</p>
                             <p>Customer</p>
-                            <p>Status</p>
+                            {!isMobile && <p>Status</p>}
                             <p>Amount</p>
-                            <p></p>
+                            {!isMobile && <p></p>}
                         </div>
                         {invoiceListDisplay?.map((item: Invoice, index: number) => {
                             return (
-                                <div key={index} className={`flex justify-between p-3 *:w-40`} style={{ backgroundColor: ( index % 2 !== 0) ? "#f5f5f4" : "white" }}>
-                                    <p>{item.invoiceNumber}</p>
-                                    <p>{item.nameOfCustomer}</p>
-                                    <div className="flex items-center justify-start">
-                                        <div style={{
-                                            backgroundColor: itemStatusColour(item.status, true),
-                                            color: itemStatusColour(item.status),
-                                        }} className={`rounded-full flex items-center justify-center px-3`}>{`${item.status[0].toUpperCase()}${item.status.slice(1)}`}</div>
+                                <div key={index} className="relative">
+                                    <div className="flex justify-between p-3 md:*:w-40" style={{ backgroundColor: ( index % 2 !== 0) ? "#f5f5f4" : "white", color: isMobile && itemStatusColour(item.status) }}>
+                                        <p>{item.invoiceNumber}</p>
+                                        <p>{item.nameOfCustomer}</p>
+                                        {!isMobile && <div className="flex items-center justify-start">
+                                            <div style={{
+                                                backgroundColor: itemStatusColour(item.status, true),
+                                                color: itemStatusColour(item.status),
+                                            }} className={`rounded-full flex items-center justify-center px-3`}>{`${item.status[0].toUpperCase()}${item.status.slice(1)}`}</div>
+                                        </div>}
+                                        <p>{formatCurrency(item.grandTotal)}</p>
+                                        {!isMobile && <InvoiceMenu status={item.status} invoice={item} />}
                                     </div>
-                                    <p>{formatCurrency(item.grandTotal)}</p>
-                                    <div>
-                                        <InvoiceMenu status={item.status} invoice={item} />
-                                    </div>
+                                    {isMobile && 
+                                        <div className="absolute -right-3 top-1/3">
+                                            <InvoiceMenu status={item.status} invoice={item} />
+                                        </div>
+                                    }                                    
                                 </div>
                             )
                         })}

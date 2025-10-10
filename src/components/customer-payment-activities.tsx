@@ -41,8 +41,8 @@ export default function CustomerRecentActivities(props: Customer){
     }
 
     return <div className="space-y-5 h-screen">
-        {activitiesListDisplay?.map((item) => (
-            <div className="bg-stone-50 p-4 rounded-md space-x-1"><span className="font-semibold">{formatDate(item.date, true)}</span><span className="text-stone-500">({item.activity})</span></div>
+        {activitiesListDisplay?.map((item, index) => (
+            <div key={index} className="bg-stone-50 p-4 rounded-md space-x-1"><span className="font-semibold">{formatDate(item.date, true)}</span><span className="text-stone-500">({item.activity})</span></div>
         ))}
         { activitiesListDisplay == undefined && <div className="bg-stone-50 p-4 rounded-md space-x-1">Loading recent activity...</div> }
         { (activitiesListDisplay !== undefined && activitiesListDisplay.length == 0) && <div className="bg-stone-50 p-4 rounded-md space-x-1">No recent activities</div>}

@@ -1,7 +1,7 @@
 export interface Payment{
     email: string,
     customerEmail: string,
-    amount: number
+    amount: number,
     description?: string,
     status: PaymentStatus,
     createdAt?: string

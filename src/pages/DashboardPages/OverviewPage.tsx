@@ -3,24 +3,27 @@ import DashboardFrame from "@/components/dashboard-frame";
 import LinearGradient from "@/components/linear-gradient";
 import { IoChevronDownOutline } from "react-icons/io5";
 import { IoIosSend } from "react-icons/io";
-import { FaPlus } from "react-icons/fa6";
+import { FaPlus, FaChevronLeft, FaChevronRight } from "react-icons/fa6";
 import { useEffect, useState } from "react";
 import { formatCurrency, formatDate } from "@/utils/helpers";
 import Image from "next/image";
-import TransactionTrendChart from "@/components/basic-line-chart";
 import { Customer } from "@/pages/CustomerPages/interface/customer-interface";;
 import Link from "next/link";
 import { createInvoiceRoute, makePaymentRoute } from "@/utils/routeMap";
 import { Transaction, TransactionStatus as TransactionStatusType } from "../TransactionPages/interface/transaction-interface";
 import { MonthlyStats } from "./interfaces/stats-interface";
+import MonthlyStatChart from "@/components/recharts";
+import { useAuth } from "@/context/AuthContext";
 
 export default function OverviewPage(){
+    const { isMobile }  = useAuth()
     const [ overviewStats, setOverviewStats ] = useState({ totalPending: '..', totalCompleted: '..', transactionCount: '..', revenue: '..' })
     const [ transactionInfo, setTransactionInfo ] = useState<Transaction[]>()
-    const [ monthlyStats, setMonthlyStats ] = useState<MonthlyStats>({ dateData: [], revenueData: [] })
+    const [ monthlyStats, setMonthlyStats ] = useState<MonthlyStats[]>([])
     const [ customerData, setCustomerData ] = useState<Customer[]>()
     const [ viewAllIndex, setviewAllIndex ] = useState(3)
-    
+    const [ recentTranIndex, setRecentTranIndex ] = useState(0)
+
     const handleDailyStats = async () => {
         try {
             const res = await fetch("/api/transactions/daily-stats")
@@ -28,7 +31,7 @@ export default function OverviewPage(){
             if (res.ok){
                 const { totalTransactionsToday, totalPendingPayments, totalCompletedInvoices } = await res.json()
 
-                setOverviewStats({ totalPending: formatCurrency(totalPendingPayments), totalCompleted: totalCompletedInvoices, transactionCount: totalTransactionsToday, revenue: '..' })
+                setOverviewStats({ totalPending: totalPendingPayments, totalCompleted: totalCompletedInvoices, transactionCount: totalTransactionsToday, revenue: '..' })
             } 
         } catch (error) {
             console.log(error)
@@ -94,14 +97,14 @@ export default function OverviewPage(){
     }
 
     return(
-        <DashboardFrame>
+        <DashboardFrame routeMap={[]}>
             <div>
-                <div className="flex items-center justify-between">
-                    <div className="flex gap-5">
-                        <h2 className="text-xl font-semibold">Dashboard Overview</h2>
-                        <div className="flex items-center gap-1 text-sm"><p>Today</p><IoChevronDownOutline /></div>                        
+                <div className="flex flex-col md:items-center md:flex-row md:justify-between">
+                    <div className="flex gap-5 justify-center w-full md:justify-start">
+                        <h2 className="text-md md:text-xl font-semibold">Dashboard Overview</h2>
+                        <div className="flex items-center gap-1 text-xs md:text-sm"><p>Today</p><IoChevronDownOutline /></div>                        
                     </div>
-                    <div className="*:flex *:items-center *:justify-center *:gap-2 font-semibold flex gap-5">
+                    <div className="*:flex *:items-center *:justify-center *:gap-2 font-semibold flex justify-center md:justify-start my-5 md:my-0 gap-5">
                         <Link href={makePaymentRoute}>
                             <LinearGradient>
                                 <p>Make Payments</p>
@@ -117,11 +120,11 @@ export default function OverviewPage(){
                         </Link>                   
                     </div>
                 </div>
-                <div className="flex gap-10 mt-5 *:bg-white *:relative *:flex-1 *:p-5 *:rounded-lg">
+                <div className="md:flex gap-10 space-y-10 md:space-y-0 mt-5 *:bg-white *:relative md:*:flex-1 *:p-5 *:rounded-lg">
                     <div>
                         <p className="font-bold mb-5">Quick Stats</p>
 
-                        <div className="*:not-even:py-2 text-xs *:flex *:justify-between">
+                        <div className="*:not-even:py-2 text-xs *:flex *:flex-col-reverse *:items-center md:*:flex-row *:justify-between">
                             <p>
                                 <span>Total Transactions Today</span>
                                 <span className="font-bold text-sm">{overviewStats.transactionCount}</span>
@@ -146,11 +149,11 @@ export default function OverviewPage(){
                         <div className="absolute top-0 right-0"><Image src="/logo-fade.png" alt="logo" width={50} height={50} /></div>
                     </div>
                     <div>
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between mb-3 md:mb-0">
                            <p className="font-bold">Recent Transactions</p> 
-                           <span onClick={() => setviewAllIndex(prev => (prev == transactionInfo?.length) ? 3 : transactionInfo?.length ?? 3)} className="cursor-pointer underline text-[#009689]">{viewAllIndex == transactionInfo?.length ? "View less" : "View more"}</span>
+                           {!isMobile && <span onClick={() => setviewAllIndex(prev => (prev == transactionInfo?.length) ? 3 : transactionInfo?.length ?? 3)} className="cursor-pointer underline text-[#009689]">{viewAllIndex == transactionInfo?.length ? "View less" : "View more"}</span>}
                         </div>
-                       <div className="mt-3"> 
+                       {!isMobile && <div className="mt-3"> 
                             {(transactionInfo &&  transactionInfo?.length > 0) && (
                                 <div className="flex justify-between w-full font-bold"> 
                                     <p>Date</p>
@@ -181,15 +184,52 @@ export default function OverviewPage(){
                                     No transactions available
                                 </div>
                             )}
-                        </div>
+                        </div>}
+                        {isMobile && <div className="flex flex-col items-center text-center">
+                            {(transactionInfo &&  transactionInfo?.length > 0) && <div className="space-y-5 relative">
+                                <div 
+                                    className="absolute top-1/2 -left-20 -translate-y-1/2 bg-stone-100 p-2" 
+                                    onClick={() => setRecentTranIndex(prev => (prev - 1 < 0) ? transactionInfo.length - 1 : prev - 1)}
+                                ><FaChevronLeft /></div>
+                                <div>
+                                    <p className="font-semibold">Date</p>
+                                    <p>{formatDate(transactionInfo[recentTranIndex]?.date)}</p>
+                                </div>
+                                <div>
+                                    <p className="font-semibold">Description</p>
+                                    <p className="text-xs w-32">{transactionInfo[recentTranIndex]?.description?.slice(0, 100)}</p>
+                                </div>
+                                <div>
+                                    <p className="font-semibold">Amount</p>
+                                    <p className="">{`${transactionInfo[recentTranIndex]?.type == "refund" ? "+" : "-"}`+formatCurrency(transactionInfo[recentTranIndex]?.amount)}</p>
+                                </div>
+                                <div>
+                                    <p className="font-semibold">Status</p>
+                                    <div
+                                        style={{ background: itemStatusColour(transactionInfo[recentTranIndex]?.status, true), 
+                                        color: itemStatusColour(transactionInfo[recentTranIndex]?.status)}}>
+                                            {transactionInfo[recentTranIndex]?.status[0].toUpperCase() + transactionInfo[recentTranIndex]?.status.slice(1).toLowerCase()}
+                                    </div>
+                                </div>
+                                <div 
+                                    className="absolute top-1/2 -right-20 -translate-y-1/2 bg-stone-100 p-2"
+                                    onClick={() => setRecentTranIndex(prev => (prev + 1) % transactionInfo.length)}
+                                ><FaChevronRight /></div>
+                            </div>}
+                            {(!transactionInfo || transactionInfo?.length == 0) && (
+                                <div> 
+                                    No transactions available
+                                </div>
+                            )}
+                        </div>}
                     </div>
                 </div>
                 <div className="flex gap-10 mt-5 *:bg-white *:relative *:p-5 *:rounded-lg">
-                    <div className="flex-2"><TransactionTrendChart dateData={monthlyStats?.dateData} revenueData={monthlyStats?.revenueData} /></div>
+                    {!isMobile && <div className="flex-2"><MonthlyStatChart monthlyStats={monthlyStats} /></div>}
                     <div className="flex-1">
                         <p className="font-bold mb-5">Top Customers</p>
-                        {customerData?.slice(0, 5).map((item) => (
-                            <div>
+                        {customerData?.slice(0, 5).map((item, index) => (
+                            <div key={index}>
                                 {item.totalSpent !== 0 && <div>
                                     <div key={item.imageUrl} className="flex justify-between items-center">
                                         <div className="flex items-center gap-3">
@@ -208,7 +248,9 @@ export default function OverviewPage(){
                                 No customers available
                             </div>
                         )}
-                        <div className="absolute bottom-0 right-0"><Image src="/logo-fade-down.png" alt="Logo" width={100} height={100} /></div>
+                        <div className="absolute bottom-0 right-0">
+                            <Image src="/logo-fade-down.png" alt="Logo" width={100} height={100} />
+                        </div>
                     </div>
                 </div>
             </div>

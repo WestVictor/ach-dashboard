@@ -3,11 +3,11 @@ import DashboardFrame from "@/components/dashboard-frame";
 import TitleInputBox from "@/components/title-input-box";
 import { invoicePageRoute } from "@/utils/routeMap";
 import { redirect } from "next/navigation";
-import { FaChevronLeft, FaDownload } from "react-icons/fa";
+import { FaChevronLeft } from "react-icons/fa";
 import { Invoice, LineItem } from "./interface/invoice-interface";
 import { formatCurrency } from "@/utils/helpers";
 import { Types } from "mongoose";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { getUser } from "@/context/UserContext";
 
 export default function ViewInvoice({ id, download }: { id: Types.ObjectId | string, download?: string | string[] | undefined}){
@@ -83,7 +83,7 @@ export default function ViewInvoice({ id, download }: { id: Types.ObjectId | str
                         <h2 className="font-semibold text-2xl">View Invoice</h2>
                     </div>
                 </div>
-                <div className="mb-20 w-96" id="pdf-document">
+                <div className="mb-20 md:w-96" id="pdf-document">
                     <div className="bg-white p-5 rounded-lg space-y-5">
                         <h2 className="font-semibold w-full">Invoice for {invoice?.nameOfCustomer}</h2>
                         
@@ -98,7 +98,7 @@ export default function ViewInvoice({ id, download }: { id: Types.ObjectId | str
 
                             <TitleInputBox title="Line Items" input={
                                 invoice?.lineItems?.map(({name, quantity, unitPrice, total}: LineItem, index) => (
-                                    <div>
+                                    <div key={index}>
                                         <h1 className="font-bold text-md">Item {index+1}</h1>
                                         <li>Name: {name}</li>
                                         <li>Quantity: {quantity}</li>
@@ -109,7 +109,7 @@ export default function ViewInvoice({ id, download }: { id: Types.ObjectId | str
                             />
                             <TitleInputBox title="Grand Total" input={formatCurrency(invoice?.grandTotal ?? 0)}/>
                             <TitleInputBox title="Payment Method" input={invoice?.paymentMethod}/>
-                            <TitleInputBox title="Billing Cycle" input={invoice?.billingCycle}/>
+                            <TitleInputBox title="Billing Cycle" input={invoice?.billingCycle ?? "Once"}/>
                             <TitleInputBox title="Status" input={invoice?.status}/>
                         </div>
                     </div>

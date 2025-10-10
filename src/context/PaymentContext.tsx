@@ -10,7 +10,7 @@ export const initialBankAccountDetails: bankAccountInterface = {
     accountNumber: "",
     routingNumber: "",
     accountType: "Savings", // Default type is savings
-    paymentMethod: "credit card", // Default type is credit card
+    paymentMethod: "Credit card", // Default type is credit card
     saveCustomer: true,
     confirmInput: false
 };

@@ -32,7 +32,7 @@ export default function CustomerDetailsModal(props: Customer){
     const HEADERS = ["Customer Information", "Bank Details", "Payment Tokens", "Recent Activities"]
 
     return(
-        <div className="absolute right-0 bg-white shadow-lg space-y-6 w-[45rem] p-5">
+        <div className="absolute right-0 top-20 bg-white shadow-lg space-y-6 w-[45rem] p-5">
             <div className="flex items-center justify-between">
                 <h1 className="font-semibold text-lg">Details</h1>
                 <MdCancel className="text-lg cursor-pointer" onClick={() => setShowCustomerDetails(false)} />

@@ -78,7 +78,7 @@ export default function VoidTransaction(props: Transaction){
                 <p className="text-stone-400 text-sm">Void Reason</p>
                 <div className="*:flex *:items-center *:gap-2 space-y-3">
                     {voidReasons.map((item, index) => (
-                        <div onClick={() => toggleVoidReason(item)} key={index} className="cursor-pointer"><input type="checkbox" value={item} checked={voidDetails?.reason == item} className="bg-[#009689] cursor-pointer" />{item}</div>
+                        <div onClick={() => toggleVoidReason(item)} key={index} className="cursor-pointer"><input type="checkbox" value={item} onChange={() => toggleVoidReason(item)} checked={voidDetails?.reason == item} className="bg-[#009689] cursor-pointer" />{item}</div>
                     ))}
                 </div>
             </div>

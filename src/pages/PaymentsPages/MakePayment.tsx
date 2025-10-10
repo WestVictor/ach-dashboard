@@ -10,9 +10,11 @@ import { paymentContextUse } from "@/context/PaymentContext";
 import PaymentDetails from "./PaymentDetails";
 import BankAccountDetails from "./BankAccountDetails";
 import PaymentSummary from "./PaymentSummary";
+import { useAuth } from "@/context/AuthContext";
 
 export default function MakePayment(){
     const router = useRouter()
+    const { isMobile } = useAuth()
     const { componentPage, setComponentPage, componentIsComplete } = paymentContextUse()
     
     const headings = ["Customer Details", "Payment Details", "Bank Account Details", "Review & Confirm"]
@@ -38,12 +40,12 @@ export default function MakePayment(){
             { name: "Payments Page", path: paymentsPageRoute },
             { name: "Make Payment", path: makePaymentRoute }
         ]}>
-            <div className="mt-10">
-                <div className="text-xl flex items-center gap-2">
+            <div className="md:mt-10">
+                {!isMobile && <div className="text-xl flex items-center gap-2">
                     <div onClick={() => router.back()} className="bg-white p-3 flex items-center justify-center cursor-pointer"><FaChevronLeft /></div>
                     <h2 className="font-semibold text-2xl">Make a Payment</h2>
-                </div>
-                <div className="flex justify-between items-center bg-white p-3 mt-5 rounded-md">
+                </div>}
+                {!isMobile && <div className="flex justify-between items-center bg-white p-3 mt-5 rounded-md">
                     {headings.map((item, index) => {
                             const key = ["first", "second", "third", "fourth"][index] as keyof typeof componentIsComplete;
                             const isComplete = componentIsComplete[key];
@@ -58,8 +60,8 @@ export default function MakePayment(){
                             </div>
                         )
                     })}
-                </div>
-                <div className="mt-5 w-96 *:rounded-lg">
+                </div>}
+                <div className="md:mt-5 md:w-96 *:rounded-lg">
                     { componentPage === 0 && <CustomerDetails /> }
                     { componentPage === 1 && <PaymentDetails /> }
                     { componentPage === 2 && <BankAccountDetails /> } 

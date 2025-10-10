@@ -75,8 +75,8 @@ export default function CustomerDetails({ invoice }: { invoice?: Invoice}) {
                             {customerInputClick && <hr className="mt-2 border-stone-300 w-[100%]"/>}
                             {customerInputClick &&
                                 <div className="*:even:bg-stone-100">
-                                    {customersData?.map((item: any) => {
-                                        return <div onClick={() => handleSelectCustomer(item)} className={`p-2 hover:text-[${themeColour}] cursor-pointer`}>{item.name}</div>
+                                    {customersData?.map((item: any, index) => {
+                                        return <div key={index} onClick={() => handleSelectCustomer(item)} className={`p-2 hover:text-[${themeColour}] cursor-pointer`}>{item.name}</div>
                                     })}
                                     {!customersData && <div className="py-3 flex justify-center items-center">No customer data available</div>}
                                 </div>
@@ -85,16 +85,15 @@ export default function CustomerDetails({ invoice }: { invoice?: Invoice}) {
                     </div>
                     <Input label="Customer Name" placeholder="Name of Customer (Auto Filled if Selected)" labelClassName="text-xs text-stone-400" space className="placeholder:text-black" onChange={(e) => {
                         setInvoiceData((prev: Invoice) => ({...prev, nameOfCustomer: e.target.value}))
-                    }} value={invoiceData?.nameOfCustomer} />  
+                    }} value={invoiceData?.nameOfCustomer ?? ""} />  
                     <Input label="Customer Email" placeholder="Email (Auto Filled if Selected)" labelClassName="text-xs text-stone-400" space className="placeholder:text-black" onChange={(e) => {
                         setInvoiceData((prev: Invoice) => ({...prev, customerEmail: e.target.value}))
-                    }} value={invoiceData?.customerEmail} />    
+                    }} value={invoiceData?.customerEmail ?? ""} />    
                     <Input 
                         label="Billing Address (Optional)" placeholder="Enter Address" labelClassName="text-xs text-stone-400" space className="placeholder:text-black" 
                         onChange={(e) => {
-                            // setCustomerDetails((prev: any) => ({...prev, address: e.target.value}));
                             setInvoiceData((prev: Invoice) => ({...prev, billingAddress: e.target.value}))
-                        }} value={invoiceData?.billingAddress} />   
+                        }} value={invoiceData?.billingAddress ?? ""} />   
                     <ErrorMessage errorMessage={errorMessage} />
                 </div>
             </div>

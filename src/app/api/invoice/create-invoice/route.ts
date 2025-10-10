@@ -1,11 +1,11 @@
 import Invoice from "@/backend/models/invoice-models/invoices";
+import Transaction from "@/backend/models/payment-models/transactions";
 import { connectMongoDB } from "@/backend/mongodb";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(req: NextRequest){
     try {
         const request = await req.json()
-
         await connectMongoDB()
 
         const emailToken = req.cookies.get('token')?.value
@@ -20,7 +20,19 @@ export async function POST(req: NextRequest){
         if(existingInvoice){
             await Invoice.updateOne({ _id: request._id }, {...request})
         } else {
-            await Invoice.create({ ...request, email: emailToken, status: "pending" })
+            const invoice = await Invoice.create({ ...request, email: emailToken, status: "pending" })
+
+            await Transaction.create({ 
+                email: emailToken,
+                customerEmail: request.customerEmail,
+                transactionID: invoice._id?.toString(),
+                date: new Date(),
+                description: `Invoice to ${request.nameOfCustomer}`,
+                amount: request.grandTotal,
+                paymentMethod: request.paymentMethod,
+                status: "pending",
+                type: "invoice"
+            })
         }
         
         return NextResponse.json({ message: "Success" }, { status: 200 })

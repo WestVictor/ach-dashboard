@@ -55,7 +55,7 @@ export default function AddNewCustomerDetails(){
     return <div>
         <div className="rounded-lg bg-white p-5 space-y-5">
             <h2 className="font-semibold">Customer Details</h2>
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-3 md:gap-0">
                 <Input onChange={(e) => setCustomerName((prev) => ({...prev, first: e.target.value}))} value={customerName.first} label="First Name" className="placeholder:text-black" placeholder="e.g Mark" space labelClassName="text-stone-500" />
                 <Input onChange={(e) => setCustomerName((prev) => ({...prev, last: e.target.value}))} value={customerName.last} label="Last Name" className="placeholder:text-black" placeholder="e.g Anthony" space labelClassName="text-stone-500" />
             </div>
@@ -68,7 +68,7 @@ export default function AddNewCustomerDetails(){
                     onChange={(e) => setAddNewCustomerDetails((prev: Customer) => ({...prev, customerType: e.target.value}))} 
                     value={addNewCustomerDetails?.customerType}
                 >
-                    <option disabled selected value="">Select Type</option>
+                    {/* <option disabled selected value="">Select Type</option> */}
                     {customerTypeOptions.map((item, idx) => (
                         <option key={idx} value={item}>{item}</option>
                     ))}

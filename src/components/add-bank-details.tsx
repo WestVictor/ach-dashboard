@@ -67,6 +67,6 @@ export default function AddBankDetails(){
             <Input onChange={(e) => setAddNewCustomerDetails((prev: Customer) => ({...prev, bankName: e.target.value }))} value={addNewCustomerDetails?.bankName} label="Bank Name" className="placeholder:text-black" placeholder="Enter Bank" space labelClassName="text-stone-500" />
             <ErrorMessage errorMessage={errorMessage} />            
         </div>
-        <ResetContinueButton buttonName="Next" outlineName="Clear all" handleResetFormButton={handleClearAllButton} handleContinueButton={handleNextButton} />
+        <ResetContinueButton handlePreviousButton={() => setAddCustomerComponent(0)} buttonName="Next" outlineName="Clear all" handleResetFormButton={handleClearAllButton} handleContinueButton={handleNextButton} />
     </div>
 }

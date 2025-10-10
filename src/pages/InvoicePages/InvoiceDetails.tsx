@@ -82,7 +82,7 @@ export default function InvoiceDetails({ invoice }: { invoice?: Invoice}){
     }
 
     return(
-        <div className="mb-20 w-[120%]">
+        <div className="mb-20 md:w-[120%]">
             <div className="bg-white p-5 rounded-md">
                 <h2 className="font-semibold w-full">Invoice Details</h2>
                 <div className="space-y-4 mt-3">
@@ -162,7 +162,7 @@ export default function InvoiceDetails({ invoice }: { invoice?: Invoice}){
                 </div>
                 <ErrorMessage errorMessage={errorMessage} />
             </div>
-            <ResetContinueButton handleContinueButton={handleContinueButton} handleResetFormButton={handleResetForm} />
+            <ResetContinueButton handlePreviousButton={() => setComponentPage(0)} handleContinueButton={handleContinueButton} handleResetFormButton={handleResetForm} />
         </div>
     )
 }

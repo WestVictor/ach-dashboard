@@ -13,9 +13,11 @@ import PaymentSetup from "./PaymentSetup";
 import { Types } from "mongoose";
 import { Invoice } from "./interface/invoice-interface";
 import { getUser } from "@/context/UserContext";
+import { useAuth } from "@/context/AuthContext";
 
 export default function CreateInvoice({ id }: { id?: Types.ObjectId | string}){
     const router = useRouter()
+    const { isMobile } = useAuth()
     const { setActiveNavItem } = getUser()
     
     useEffect(() => {
@@ -108,11 +110,11 @@ export default function CreateInvoice({ id }: { id?: Types.ObjectId | string}){
             { name: id ? "Edit an Invoice" : "Create an Invoice", path: id ? "" : createInvoiceRoute }
         ]}>
             <div className="mt-10">
-                <div className="text-xl flex items-center gap-2">
+                {!isMobile && <div className="text-xl flex items-center gap-2">
                     <div onClick={handleGoBack} className="bg-white p-3 flex items-center justify-center cursor-pointer"><FaChevronLeft /></div>
                     <h2 className="font-semibold text-2xl">Create an Invoice</h2>
-                </div>
-                <div className="flex gap-10 items-center bg-white p-3 mt-5 rounded-md">
+                </div>}
+                {!isMobile && <div className="flex gap-10 items-center bg-white p-3 mt-5 rounded-md">
                     {headings.map((item, index) => {
                             const key = ["first", "second", "third"][index] as keyof typeof componentIsComplete;
                             const isComplete = componentIsComplete[key];
@@ -127,8 +129,8 @@ export default function CreateInvoice({ id }: { id?: Types.ObjectId | string}){
                             </div>
                         )
                     })}
-                </div>
-                <div className="mt-5 w-96 *:rounded-lg">
+                </div>}
+                <div className="mt-5 md:w-96 *:rounded-lg">
                     { componentPage === 0 && <CustomerDetails invoice={existingInvoice} /> }
                     { componentPage === 1 && <InvoiceDetails invoice={existingInvoice} /> }
                     { componentPage === 2 && <PaymentSetup invoice={existingInvoice} /> } 

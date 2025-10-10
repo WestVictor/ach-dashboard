@@ -6,12 +6,13 @@ import ResetContinueButton from "@/components/reset-continue-buttons";
 import { initialBankAccountDetails, paymentContextUse } from "@/context/PaymentContext";
 import { accountNumberRegex, routingNumberRegex, themeColour } from "@/utils/data";
 import { useState, useEffect } from "react";
-import { FaArrowRight } from "react-icons/fa6";
 import { MdCheckBoxOutlineBlank, MdOutlineCheckBox } from "react-icons/md";
 import { accountTypeOptions } from "./interfaces/bank-account-interface";
 import { paymentMethodOptions } from "../InvoicePages/interface/invoice-interface";
+import { useAuth } from "@/context/AuthContext";
 
 export default function BankAccountDetails(){
+    const { isMobile } = useAuth()
     const { bankAccountDetails, setBankAccountDetails, setComponentPage, setComponentIsComplete } = paymentContextUse()
     
     const [ errorMessage, setErrorMessage ] = useState("")
@@ -45,21 +46,21 @@ export default function BankAccountDetails(){
         }
     }
     return(
-        <div className="*:p-5 *:rounded-md w-[120%]">
+        <div className="*:p-5 *:rounded-md md:w-[120%]">
             <div className="bg-white space-y-3">
                 <h2 className="font-semibold w-full">Bank Account Details</h2>
                 <Input label="Account Holder Name" placeholder="e.g: John" labelClassName="text-xs text-stone-400" space className="placeholder:text-black" onChange={(e) => setBankAccountDetails((prev: any) => ({...prev, accountName: e.target.value}))} value={bankAccountDetails.accountName} /> 
                 <Input label="Bank Name" placeholder="e.g: ABC Bank" labelClassName="text-xs text-stone-400" space className="placeholder:text-black" onChange={(e) => setBankAccountDetails((prev: any) => ({...prev, bankName: e.target.value}))} value={bankAccountDetails.bankName} /> 
                 <div className="flex justify-between items-end">
                     <Input label="Account Number" placeholder="e.g: 34565676342" labelClassName="text-xs text-stone-400" space className="placeholder:text-black" onChange={(e) => setBankAccountDetails((prev: any) => ({...prev, accountNumber: e.target.value}))} value={bankAccountDetails.accountNumber} />         
-                    <div><LinearGradient outline className="py-2">Validate Account</LinearGradient></div>        
+                    <div><LinearGradient outline className="py-2">Validate {!isMobile && "Account"}</LinearGradient></div>        
                 </div>
                 <Input label="Routing Number" placeholder="e.g: 123456789" labelClassName="text-xs text-stone-400" space className="placeholder:text-black" onChange={(e) => setBankAccountDetails((prev: any) => ({...prev, routingNumber: e.target.value}))} value={bankAccountDetails.routingNumber} />
                 <div className="space-y-2 flex flex-col gap-2">
                     <label htmlFor="accountType" className="text-xs text-stone-400">Account Type</label>
 
-                    <select name="accountType" id="accountType" className="border border-stone-300 py-2 px-3 outline-0 w-full cursor-pointer" onChange={(e) => setBankAccountDetails((prev: any) => ({...prev, accountType: e.target.value}))} value={bankAccountDetails.accountType}>
-                        <option disabled selected value="">Select Type</option>
+                    <select name="accountType" id="accountType" className="border border-stone-300 py-2 px-3 outline-0 w-full cursor-pointer" onChange={(e) => setBankAccountDetails((prev: any) => ({...prev, accountType: e.target.value}))} value={bankAccountDetails.accountType || "Select Type"}>
+                        {/* <option disabled value="">Select Type</option> */}
                         {accountTypeOptions.map((item, idx) => (
                             <option key={idx} value={item}>{item}</option>
                         ))}
@@ -71,7 +72,7 @@ export default function BankAccountDetails(){
                 <label htmlFor="paymentMethod" className="text-xs text-stone-400">Payment Processing Type</label>
 
                 <select name="paymentMethod" id="paymentMethod" className="border border-stone-300 py-2 px-3 outline-0 w-full cursor-pointer" onChange={(e) => setBankAccountDetails((prev: any) => ({...prev, paymentMethod: e.target.value}))} value={bankAccountDetails.paymentMethod}>
-                    <option disabled selected value="">Select Type</option>
+                    {/* <option disabled selected value="">Select Type</option> */}
                     {paymentMethodOptions.map((item, idx) => (
                         <option key={idx} value={item}>{item}</option>
                     ))}
@@ -90,7 +91,7 @@ export default function BankAccountDetails(){
                 </div>
                 <ErrorMessage errorMessage={errorMessage} />
             </div>
-            <ResetContinueButton handleResetFormButton={() => setBankAccountDetails(initialBankAccountDetails)} handleContinueButton={handleContinueButton}/>
+            <ResetContinueButton handlePreviousButton={() => setComponentPage(1)} handleResetFormButton={() => setBankAccountDetails(initialBankAccountDetails)} handleContinueButton={handleContinueButton}/>
         </div>
 
     )

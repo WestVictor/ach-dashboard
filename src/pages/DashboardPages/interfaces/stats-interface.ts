@@ -1,4 +1,4 @@
 export interface MonthlyStats{
-    dateData: string[], 
-    revenueData: number[]
+    date: string, 
+    revenue: number | string
 }

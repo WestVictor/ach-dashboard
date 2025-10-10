@@ -26,10 +26,6 @@ export const InvoiceProvider = ({ children }: any) => {
         }
     }, [])
 
-    const fetchInvoiceData = () => {
-        
-    }
-
     return(
         <InvoiceContext.Provider value={{ 
                                             componentPage, setComponentPage, 

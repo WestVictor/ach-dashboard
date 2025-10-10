@@ -3,6 +3,7 @@ import AddNewCustomerDetails from "@/components/add-new-customer-details";
 import AddPaymentPreferences from "@/components/add-payment-preferences";
 import DashboardFrame from "@/components/dashboard-frame";
 import ReviewAddNewCustomer from "@/components/review-add-new-customer";
+import { useAuth } from "@/context/AuthContext";
 import { customerContextUse } from "@/context/CustomerContext";
 import { themeColour } from "@/utils/data";
 import { customerPageRoute } from "@/utils/routeMap";
@@ -11,6 +12,7 @@ import { FaCheckCircle, FaChevronLeft, FaRegCircle } from "react-icons/fa";
 import { FaRegCircleDot } from "react-icons/fa6";
 
 export default function AddCustomer(){
+    const { isMobile } = useAuth()
     const headings = ["Customer Details", "Bank Account Details", "Set Payment Preferences", "Review & Confirm"]
 
     const { addCustomerComponent, setAddCustomerComponent, addCustomerComponentIsComplete } = customerContextUse()
@@ -34,11 +36,11 @@ export default function AddCustomer(){
     return <DashboardFrame routeMap={[{ name: "Customer Management", path: customerPageRoute }, 
                                         { name: "Add New Customer", path: "" }]}>
             <div className="mt-10 space-y-5">
-                <div className="text-xl flex items-center gap-2">
+                {!isMobile && <div className="text-xl flex items-center gap-2">
                     <div onClick={() => redirect(customerPageRoute)} className="bg-white p-3 flex items-center justify-center cursor-pointer hover:opacity-85"><FaChevronLeft /></div>
                     <h2 className="font-semibold text-2xl">Add New Customer</h2>
-                </div>
-                <div className="flex gap-10 items-center bg-white p-3 mt-5 rounded-md">
+                </div>}
+                {!isMobile && <div className="flex gap-10 items-center bg-white p-3 mt-5 rounded-md">
                     {headings.map((item, index) => {
                             const key = ["first", "second", "third", "fourth"][index] as keyof typeof addCustomerComponentIsComplete;
                             const isComplete = addCustomerComponentIsComplete[key];
@@ -53,8 +55,8 @@ export default function AddCustomer(){
                             </div>
                         )
                     })}
-                </div>
-                <div className="mt-5 mb-20 w-[30rem]">
+                </div>}
+                <div className="mt-5 mb-20 md:w-[30rem]">
                     { addCustomerComponent === 0 && <AddNewCustomerDetails /> }
                     { addCustomerComponent === 1 && <AddBankDetails /> }
                     { addCustomerComponent === 2 && <AddPaymentPreferences /> } 

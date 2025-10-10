@@ -17,13 +17,24 @@ export async function GET(request: NextRequest){
             date: { $gte: startLast30Days, $lte: endOfDay }
         }).sort({ date: 1})
 
-        let monthlyStats: MonthlyStats = { dateData: [], revenueData: [] }
+        let monthlyStats: MonthlyStats[] = []
 
-        if (transactionsLast30Days.length > 0){
+        const date = new Date(startLast30Days)
+        const nextDate = new Date(date)
+
+        let maxIterations = 0
+        while(formatDateDayMonth(nextDate) !== formatDateDayMonth(endOfDay) && maxIterations !== 31){
+            let totalDaily = 0
+
             transactionsLast30Days.forEach((item) => {
-                monthlyStats.dateData.push(formatDateDayMonth(item.date))
-                monthlyStats.revenueData.push(item.amount)
+                if (formatDateDayMonth(item.date) === formatDateDayMonth(nextDate)){
+                    totalDaily += item.amount
+                }
             })
+
+            totalDaily !== 0 && monthlyStats.push({ date: formatDateDayMonth(nextDate), revenue: totalDaily })
+            nextDate.setUTCDate(nextDate.getUTCDate() + 1)
+            maxIterations++
         }
 
         return NextResponse.json({ monthlyStats }, { status: 200})

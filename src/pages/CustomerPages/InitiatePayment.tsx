@@ -41,7 +41,15 @@ export default function InitiatePayment(props: Customer){
         setPaymentDetails({ amount: "", paymentMethod: null, date: "" })
     }
 
-    const handleGoBack = () => setInitiatePaymentComponent(0)
+    const handleGoBack = () => {
+        setInitiatePaymentComponent(0)
+        setCustomerDetails({ name: "", email: "", mobileNumber: "" })
+        setPaymentDetails({ amount: 0, description: "" })
+        setBankAccountDetails({ accountName: "", bankName: "", accountNumber: "", accountType: "", saveCustomer: true, confirmInput: true, routingNumber: "", paymentMethod: ""})
+        redirect(customerPageRoute)
+    }
+
+    const handleGoBackButton = () => setInitiatePaymentComponent(0)
 
     const handleReviewButton = () => {
         setIsLoading(true)
@@ -58,9 +66,10 @@ export default function InitiatePayment(props: Customer){
         setIsLoading(true)
         setCustomerDetails({ name: props.name, email: props.email, mobileNumber: props.mobileNumber })
         setPaymentDetailsDisplay({ amount: paymentDetails?.amount, description: `Scheduled Date: ${paymentDetails?.date}. Payment method: ${paymentDetails?.paymentMethod}` })
-        setBankAccountDetails({ accountName: props.name, bankName: props.bankName, accountNumber: props.accountNumber, accountType: props.accountType, saveCustomer: true, confirmInput: true})
+        setBankAccountDetails({ accountName: props.name, bankName: props.bankName, accountNumber: props.accountNumber, accountType: props.accountType, saveCustomer: true, confirmInput: true, routingNumber: props.routingNumber, paymentMethod: props.paymentMethod})
 
         try {
+            console.log({ customerDetails, paymentDetails, bankAccountDetails })
             const res = await fetch('/api/payments/make-payment', {
                 method: "POST",
                 headers: {
@@ -87,7 +96,7 @@ export default function InitiatePayment(props: Customer){
                                         { name: "Initiate Payment", path: "" }]}>
             <div className="mt-10 space-y-5">
                 <div className="text-xl flex items-center gap-2">
-                    <div onClick={initiatePaymentComponent === 0 ? () => redirect(customerPageRoute) : handleGoBack} className="bg-white p-3 flex items-center justify-center cursor-pointer hover:opacity-85"><FaChevronLeft /></div>
+                    <div onClick={handleGoBack} className="bg-white p-3 flex items-center justify-center cursor-pointer hover:opacity-85"><FaChevronLeft /></div>
                     <h2 className="font-semibold text-2xl">{initiatePaymentComponent === 0 ? "Initiate Payment" : "Payment Review"}</h2>
                 </div>
                 <div className="mb-20 w-[35rem]">
@@ -98,7 +107,7 @@ export default function InitiatePayment(props: Customer){
                         <ErrorMessage errorMessage={errorMessage} />     
                     </div>
                     <div className="bg-transparent flex items-center gap-5 justify-end mt-5 *:w-48 *:whitespace-nowrap">
-                        <div onClick={initiatePaymentComponent === 0 ? handleClearAll : handleGoBack}><LinearGradient outline>{initiatePaymentComponent === 0 ? "Clear all" : "Go Back"}</LinearGradient></div>
+                        <div onClick={initiatePaymentComponent === 0 ? handleClearAll : handleGoBackButton}><LinearGradient outline>{initiatePaymentComponent === 0 ? "Clear all" : "Go Back"}</LinearGradient></div>
                         <div className="font-semibold" onClick={initiatePaymentComponent === 0 ? handleReviewButton : handleConfirmPayment}><LinearGradient>{isLoading ? <Oval height={20} width={20} speed={.5} /> : <div className="flex items-center gap-2"><p>{initiatePaymentComponent === 0 ? "Review and Continue" : "Confirm Payment"}</p><BsArrowRight /></div>}</LinearGradient></div>
                     </div>
                 </div>

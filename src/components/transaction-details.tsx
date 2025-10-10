@@ -24,7 +24,7 @@ export default function TransactionDetails(props: Transaction){
     }
     
     return(
-        <div className="absolute right-0 bg-white shadow-lg space-y-6 w-80 p-5">
+        <div className="absolute right-0 bg-white shadow-lg space-y-6 w-96 p-5 top-20">
             <div className="flex items-center justify-between">
                 <h1 className="font-semibold text-lg">Transaction Details</h1>
                 <MdCancel className="text-lg cursor-pointer" onClick={() => setShowTransactionDetails(false)} />

@@ -8,6 +8,16 @@ const transactionSchema = new mongoose.Schema({
     required: true
   },
 
+  customerEmail: {
+    type: String,
+    required: true
+  },
+
+  transactionID: {
+    type: String,
+    required: true
+  },
+
   date: {
     type: Date,
     required: true

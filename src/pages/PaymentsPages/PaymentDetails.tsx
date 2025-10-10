@@ -13,6 +13,11 @@ export default function PaymentDetails() {
     
     const { paymentDetails, setPaymentDetails, setComponentPage, setComponentIsComplete } = paymentContextUse()
 
+    const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const rawValue = e.target.value.replace(/,/g, "")
+        setPaymentDetails((prev: any) => ({...prev, amount: rawValue}))
+    }
+    
     useEffect(() => {
         if (!amountRegex.test(paymentDetails.amount) && paymentDetails.amount !== ""){
             setErrorMessage("Must be a valid amount")
@@ -35,7 +40,7 @@ export default function PaymentDetails() {
             <div className="bg-white p-5 rounded-md">
                 <h2 className="font-semibold w-full">Payment Details</h2>
                 <div className={`space-y-2 mt-3`}>
-                    <Input icon={<FaDollarSign />} label="Payment Amount" placeholder="Enter Amount" labelClassName="text-xs text-stone-400" space className="placeholder:text-black" onChange={(e) => setPaymentDetails((prev: any) => ({...prev, amount: e.target.value}))} value={paymentDetails.amount} />    
+                    <Input icon={<FaDollarSign />} label="Payment Amount" placeholder="Enter Amount" labelClassName="text-xs text-stone-400" space className="placeholder:text-black" onChange={handleAmountChange} value={Number(paymentDetails.amount).toLocaleString()} />    
                     <div className="space-y-2">
                         <p className="text-xs text-stone-400">Description</p>
                         <div className={`border border-stone-300 px-2 z-10 rounded-lg`}>
@@ -45,7 +50,7 @@ export default function PaymentDetails() {
                     <ErrorMessage errorMessage={errorMessage} />
                 </div>
             </div>
-            <ResetContinueButton handleResetFormButton={() => setPaymentDetails({ amount: "", description: "" })} handleContinueButton={handleContinueButton}/>   
+            <ResetContinueButton handlePreviousButton={() => setComponentPage(0)} handleResetFormButton={() => setPaymentDetails({ amount: "", description: "" })} handleContinueButton={handleContinueButton}/>   
         </div>
 
     )

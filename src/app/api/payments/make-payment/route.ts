@@ -1,8 +1,10 @@
 import User from "@/backend/models/auth-models/user";
 import Customer from "@/backend/models/payment-models/customer";
 import Payment from "@/backend/models/payment-models/payments";
+import Transaction from "@/backend/models/payment-models/transactions";
 import { Customer as CustomerInterface } from "@/pages/CustomerPages/interface/customer-interface";
 import { Payment as PaymentInterface } from "@/pages/PaymentsPages/interfaces/payment-interface";
+import { encryptData } from "@/utils/crypto";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(req: NextRequest){
@@ -29,15 +31,26 @@ export async function POST(req: NextRequest){
                 amount: paymentDetails.amount,
                 description: paymentDetails.description,
                 status: "Success",
-                createdAt: new Date().toUTCString()
             }
 
             await Payment.create({ ...newPayment })
 
-            if (bankAccountDetails.saveCustomer){
-                const existingCustomer = await Customer.find({ userEmail: emailToken, email: customerDetails.email })
+            const existingCustomer = await Customer.findOne({ userEmail: emailToken, email: customerDetails.email })
 
-                if (existingCustomer.length == 0){
+            await Transaction.create({ 
+                email: emailToken,
+                customerEmail: customerDetails.email,
+                transactionID: await encryptData(user._id),
+                date: new Date(),
+                description: `Payment to ${customerDetails.name}`,
+                amount: newPayment.amount,
+                paymentMethod: bankAccountDetails.paymentMethod,
+                status: "paid",
+                type: "payment"
+            })
+
+            if (bankAccountDetails.saveCustomer){
+                if (!existingCustomer){
                     const randNumForID = (Math.floor(100000 + Math.random() * 900000)).toString();
 
                     const newCustomer: CustomerInterface = {
@@ -66,10 +79,10 @@ export async function POST(req: NextRequest){
                     await Customer.updateOne({ userEmail: emailToken, email: customerDetails.email }, { $inc: { totalSpent: paymentDetails.amount } })
                 }
             }
+            return NextResponse.json({ message: "Successful" }, { status: 200 })
+        } else {
+            return NextResponse.json({ message: "Payment error" }, { status: 500 })
         }
-
-
-        return NextResponse.json({ message: "Successful" }, { status: 200 })
     } catch (error) {
         console.log(error)
         return NextResponse.json({ message: "Failed" }, { status: 500 })

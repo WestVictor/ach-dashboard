@@ -16,6 +16,7 @@ export default function RefundTransaction(props: Transaction){
     const { setShowTransactionAction, setShowTransactionDetails, setTransactionNotification }  = transactionContextUse()
 
     const [ refundDetails, setRefundDetails ] = useState<{ reason: RefundReasonsType, description: string}>()
+    const [ isLoading, setIsLoading ] = useState(false)
     const [ errorMessage, setErrorMessage ] = useState("")
 
     const toggleRefundReason = (item: RefundReasonsType) => {
@@ -35,6 +36,7 @@ export default function RefundTransaction(props: Transaction){
         if (!refundDetails?.reason){
             setErrorMessage("Please select reason for a refund")
         } else {
+            setIsLoading(true)
             try {
                 const res = await fetch("/api/transactions/action/refund", {
                     method: "POST",
@@ -59,13 +61,15 @@ export default function RefundTransaction(props: Transaction){
             } catch (error) {
                 console.log(error)
                 setTransactionNotification({ show: true, status: "fail", id: Date.now(), action: "refund" })
-            }            
+            } finally {
+                setIsLoading(false)
+            }
         }
 
     }
     
     return(
-        <div className="absolute right-0 bg-white shadow-lg space-y-6 w-80 p-5">
+        <div className="absolute right-0 top-20 bg-white shadow-lg space-y-6 w-80 p-5">
             <div className="flex items-center justify-between">
                 <h1 className="font-semibold text-lg">Refund Transaction</h1>
                 <MdCancel className="text-lg cursor-pointer" onClick={handleCancelModal} />

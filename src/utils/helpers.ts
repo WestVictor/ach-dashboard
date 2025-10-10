@@ -18,15 +18,20 @@ export function formatCurrency(number: number) {
 
 const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-export function formatDate(timestamp: string | Date, withYear=false){
+export function formatDate(timestamp: string | Date, withYear=false, shortHand=false){
     timestamp = timestamp.toLocaleString()
     
     const match = timestamp.match(/^(\d{4})-(\d{2})-(\d{2})/);
 
-    if (match) {
+    if (match && !shortHand) {
         const [_, year, month, day] = match;
         return withYear ? `${months[+month - 1]} ${day}, ${year}` : `${months[+month - 1].slice(0,3)} ${day}`
     } 
+
+    if (match && shortHand){
+      const [_, year, month, day] = match;
+      return `${month}/${day}/${year.slice(2)}`
+    }
     return timestamp
 }
 

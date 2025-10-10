@@ -13,6 +13,7 @@ import { customerContextUse } from "@/context/CustomerContext";
 import { formatDate, maskAccountInfo } from "@/utils/helpers";
 import { BsThreeDotsVertical } from "react-icons/bs";
 import Image from "next/image";
+import { useAuth } from "@/context/AuthContext";
 
 const itemStatusColour = (value: CustomerStatus, bg?: boolean) =>{
     switch (value) {
@@ -28,11 +29,11 @@ const itemStatusColour = (value: CustomerStatus, bg?: boolean) =>{
 }
 
 export default function CustomerList(){
+    const { isMobile } = useAuth()
     const { customerData, setCustomerData, setCustomerDetails, setShowCustomerDetails } = customerContextUse()
 
     const [ showFilterMenu, setShowFilterMenu ] = useState(false)
     const [ customerDataDisplay, setCustomerDataDisplay ] = useState<Customer[]>()
-    const [ isLoading, setIsLoading ] = useState(false)
     
     const handleFetchCustomerData = async () => {
         try {
@@ -67,10 +68,10 @@ export default function CustomerList(){
     
     return(
         <DashboardFrame routeMap={[{ name: "Customer Management", path: customerPageRoute }]}>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col md:flex-row items-center justify-between space-y-3 md:space-y-0">
                 <div className="space-y-2">
                     <h2 className="font-semibold text-xl">Customer Management</h2>
-                </div>     
+                </div>
                 <Link href={addNewCustomerRoute}><LinearGradient className="w-fit gap-2"><p>Add New Customer</p><FaPlus /></LinearGradient></Link>               
             </div>
             <div className="mt-10 flex justify-between items-center">
@@ -83,32 +84,37 @@ export default function CustomerList(){
                     <div onClick={() => setShowFilterMenu(prev => !prev)} style={{background: themeColour, color: "white"}} className="cursor-pointer hover:opacity-85"><IoFunnelOutline /></div>
                 </div>
             </div>
-            <div className="my-5">
-                <div className="flex justify-between bg-white p-3 *:w-36 border-b border-stone-300">
-                    <p>Customer Name</p>
-                    <p>Email</p>
+            {isMobile && <div className="text-[0.6rem] flex items-center justify-end gap-3 mt-5 mb-2">
+                <p className="text-[#037B3F]">Validated</p>
+                <p className="text-[#FAB020]">Pending</p>
+                <p className="text-[#da222e]">Failed</p>
+            </div>}
+            <div>
+                <div className="flex justify-between bg-white p-3 md:*:w-36 border-b border-stone-300 *:text-center md:*:text-start">
+                    <p>Customer {!isMobile && "Name"}</p>
+                    {!isMobile && <p>Email</p>}
                     <p>Bank Account</p>
-                    <p>Status</p>
+                    {!isMobile && <p>Status</p>}
                     <p>Last Updated</p>
-                    <p></p>
+                    {!isMobile && <p></p>}
                 </div>
                 {customerDataDisplay?.map((item: Customer, index: number) => {
                     return (
-                        <div key={index} className={`flex justify-between items-center p-3 *:w-36`} style={{ backgroundColor: ( index % 2 !== 0) ? "#f5f5f4" : "white" }}>
+                        <div key={index} className="flex justify-between items-center p-3 *:w-36 *:text-center md:*:text-start" style={{ backgroundColor: ( index % 2 !== 0) ? "#f5f5f4" : "white", color: isMobile && itemStatusColour(item.verificationStatus) }}>
                             <div className="flex items-center gap-3">
-                                <Image src={item.imageUrl ?? ''} alt ={item.name} width={30} height={30} className="rounded-full object-cover" style={{ aspectRatio: '1/1' }}/>
+                                {!isMobile && <Image src={item.imageUrl ?? ''} alt ={item.name ?? ""} width={30} height={30} className="rounded-full object-cover" style={{ aspectRatio: '1/1' }}/>}
                                 <p className="capitalize">{item.name}</p>
                             </div>
-                            <p className="text-xs break-words">{item.email}</p>
+                            {!isMobile && <p className="text-xs break-words">{item.email}</p>}
                             <p>{maskAccountInfo(item.accountNumber ?? '')}</p>
-                            <div className="flex items-center justify-start">
+                            {!isMobile && <div className="flex items-center justify-start">
                                 <div style={{
                                     backgroundColor: itemStatusColour(item.verificationStatus, true),
                                     color: itemStatusColour(item.verificationStatus),
                                 }} className={`rounded-full flex items-center justify-center px-3`}>{`${item.verificationStatus[0].toUpperCase()}${item.verificationStatus.slice(1)}`}</div>
-                            </div>
-                            <p className='capitalize'>{formatDate(item.updatedAt ?? '', true)}</p>
-                            <div onClick={() => handleShowDetails(item)} className="cursor-pointer"><BsThreeDotsVertical /></div>
+                            </div>}
+                            <p className='capitalize'>{isMobile ? formatDate(item.updatedAt ?? '', true, true) : formatDate(item.updatedAt ?? '', true)}</p>
+                            {!isMobile && <div onClick={() => handleShowDetails(item)} className="cursor-pointer"><BsThreeDotsVertical /></div>}
                         </div>
                     )
                 })}

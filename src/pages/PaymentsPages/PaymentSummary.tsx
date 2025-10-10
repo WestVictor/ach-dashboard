@@ -1,4 +1,5 @@
 "use client"
+import ErrorMessage from "@/components/error-message";
 import LinearGradient from "@/components/linear-gradient";
 import PaymentSuccessNotification from "@/components/payment-success-notification";
 import ToastNotification from "@/components/toast-notification";
@@ -19,6 +20,7 @@ export default function PaymentSummary(){
     const [ editButtonDisabled, setEditButtonDisabled ] = useState(false)
     const [ notificationShow, setNotificationShow ] = useState({ display: false, status: "" })
     const [ paymentComplete, setPaymentComplete ] = useState(false)
+    const [ errorMessage, setErrorMessage ] = useState("")
 
     const { bankAccountDetails, paymentDetails, customerDetails, setComponentPage, setComponentIsComplete, setCustomerDetails, setPaymentDetails, setBankAccountDetails } = paymentContextUse()
     const { fetchUserData } = getUser()
@@ -58,6 +60,9 @@ export default function PaymentSummary(){
                     router.push(dashboardRoute)    
                     fetchUserData()                
                 }, 2000)
+            } else {
+                const data = await res.json()
+                setErrorMessage(data.message)
             }
         } catch (error) {
             console.log(error)
@@ -69,41 +74,42 @@ export default function PaymentSummary(){
 
     return(
         paymentComplete ?
-            <div className="w-[250%] flex justify-center">
+            <div className="md:w-[250%] flex justify-center">
                 <div className="flex flex-col items-center text-center space-y-5 w-2/3">
-                    <span><svg width="25" height="25" viewBox="0 0 53 53" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="26.4987" cy="26.5001" r="25.5968" fill="url(#paint0_linear_6057_932)"/><path d="M38.7793 18.0479L22.9107 33.9164L15.6978 26.7034" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="paint0_linear_6057_932" x1="4.23807" y1="85.9213" x2="95.9479" y2="75.8243" gradientUnits="userSpaceOnUse"><stop stop-color="#009689"/><stop offset="1" stop-color="#05DF72"/></linearGradient></defs></svg></span>
+                    <span><svg width="25" height="25" viewBox="0 0 53 53" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="26.4987" cy="26.5001" r="25.5968" fill="url(#paint0_linear_6057_932)"/><path d="M38.7793 18.0479L22.9107 33.9164L15.6978 26.7034" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/><defs><linearGradient id="paint0_linear_6057_932" x1="4.23807" y1="85.9213" x2="95.9479" y2="75.8243" gradientUnits="userSpaceOnUse"><stop stopColor="#009689"/><stop offset="1" stopColor="#05DF72"/></linearGradient></defs></svg></span>
 
                     <h2 className="text-2xl font-bold">Payment Successful</h2>
                     <p className="text-sm">Redirecting to dashboard</p>
                 </div>            
             </div>
-        : <div className="w-[150%] relative">
+        : <div className="md:w-[150%] relative">
             <div className="bg-white p-5 rounded-md relative space-y-5">
                 <h2 className="font-semibold w-full">Payment Summary</h2>
 
-                <div className="space-y-10  *:flex *:justify-between *:items-center">
-                    <div className="*:border *:border-stone-300 *:py-5 *:px-3 *:w-64 *:space-y-3 *:rounded-md">
+                <div className="md:space-y-10 *:flex *:flex-col md:*:flex-row *:justify-between *:items-start md:*:items-center *:gap-3 md:*:gap-0">
+                    <div className="md:*:border md:*:border-stone-300 md:*:py-5 md:*:px-3 md:*:w-64 md:*:space-y-3 md:*:rounded-md">
                         <div>
-                            <p>Amount</p>
-                            <p className="font-semibold text-xl">{formatCurrency(paymentDetails.amount)}</p>
+                            <p className="text-xs md:text-md">Amount</p>
+                            <p className="font-semibold md:text-xl">{formatCurrency(paymentDetails.amount)}</p>
                         </div>
                         <div>
-                            <p>Bank</p>
-                            <p className="font-semibold text-xl">{bankAccountDetails.bankName}</p>
+                            <p className="text-xs md:text-md">Bank</p>
+                            <p className="font-semibold md:text-xl">{bankAccountDetails.bankName}</p>
                         </div>
                     </div>
-                    <div className="*:border *:border-stone-300 *:py-5 *:px-3 *:w-64 *:space-y-3 *:rounded-md">
+                    <div className="mt-3 md:mt-0 md:*:border md:*:border-stone-300 md:*:py-5 md:*:px-3 md:*:w-64 md:*:space-y-3 md:*:rounded-md">
                         <div>
-                            <p>Customer</p>
-                            <p className="font-semibold text-xl">{bankAccountDetails.accountName}</p>
+                            <p className="text-xs md:text-md">Customer</p>
+                            <p className="font-semibold md:text-xl">{bankAccountDetails.accountName}</p>
                         </div>
                         <div>
-                            <p>Processing Time</p>
-                            <p className="font-semibold text-xl">Standard (3-5 Days)</p>
+                            <p className="text-xs md:text-md">Processing Time</p>
+                            <p className="font-semibold md:text-xl">Standard (3-5 Days)</p>
                         </div>
                     </div>                
                 </div>
                 <div className="absolute top-0 right-0"><Image src="/logo-fade.png" alt="Logo" width={50} height={50}/></div>
+                <ErrorMessage errorMessage={errorMessage} />
             </div>
             <div className="flex gap-3 justify-end my-5">
                 <div onClick={handleEditDetails} className="disabled"><LinearGradient outline>Edit Details</LinearGradient></div>

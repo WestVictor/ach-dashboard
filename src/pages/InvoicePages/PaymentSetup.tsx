@@ -1,6 +1,6 @@
 "use client"
 import { useEffect, useState } from "react"
-import { FaArrowRight, FaChevronDown, FaChevronUp } from "react-icons/fa"
+import { FaArrowLeft, FaArrowRight, FaChevronDown, FaChevronUp } from "react-icons/fa"
 import { billingCycleOptions, Invoice, paymentMethodOptions } from "./interface/invoice-interface"
 import { themeColour } from "@/utils/data"
 import { invoiceContextUse } from "@/context/InvoiceContext"
@@ -14,10 +14,12 @@ import { invoicePageRoute } from "@/utils/routeMap"
 import ToastNotification from "@/components/toast-notification"
 import ErrorMessage from "@/components/error-message"
 import { formatDateForInput } from "@/utils/helpers"
+import { useAuth } from "@/context/AuthContext"
 
 export default function PaymentSetup({ invoice }: { invoice?: Invoice}){
     const router = useRouter()
 
+    const { isMobile } = useAuth()
     const [ fieldIsClicked, setFieldIsClicked ] = useState({ payment: false, billing: false })
     const [ isLoading, setIsLoading ] = useState(false)
     const [ notificationShow, setNotificationShow ] = useState({ display: false, status: "" })
@@ -106,16 +108,16 @@ export default function PaymentSetup({ invoice }: { invoice?: Invoice}){
 
     return(
         invoiceIsCreated ? 
-        <div className="w-[250%] flex justify-center">
+        <div className="md:w-[250%] flex justify-center">
             <div className="flex flex-col items-center text-center space-y-5 w-2/3">
-                <span><svg width="25" height="25" viewBox="0 0 53 53" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="26.4987" cy="26.5001" r="25.5968" fill="url(#paint0_linear_6057_932)"/><path d="M38.7793 18.0479L22.9107 33.9164L15.6978 26.7034" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="paint0_linear_6057_932" x1="4.23807" y1="85.9213" x2="95.9479" y2="75.8243" gradientUnits="userSpaceOnUse"><stop stop-color="#009689"/><stop offset="1" stop-color="#05DF72"/></linearGradient></defs></svg></span>
+                <span><svg width="25" height="25" viewBox="0 0 53 53" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="26.4987" cy="26.5001" r="25.5968" fill="url(#paint0_linear_6057_932)"/><path d="M38.7793 18.0479L22.9107 33.9164L15.6978 26.7034" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/><defs><linearGradient id="paint0_linear_6057_932" x1="4.23807" y1="85.9213" x2="95.9479" y2="75.8243" gradientUnits="userSpaceOnUse"><stop stopColor="#009689"/><stop offset="1" stopColor="#05DF72"/></linearGradient></defs></svg></span>
 
                 <h2 className="text-2xl font-bold">Invoice Successfully Created</h2>
                 <p className="text-sm">Redirecting to dashboard</p>
             </div>            
         </div>
         :
-        <div className="mb-20 w-[120%]">
+        <div className="mb-20 md:w-[120%]">
             <div className="bg-white p-5 rounded-md">
                 <h2 className="font-semibold w-full">Payment & Recurring</h2>
                 <div className="space-y-4 mt-3">
@@ -129,8 +131,8 @@ export default function PaymentSetup({ invoice }: { invoice?: Invoice}){
                             {fieldIsClicked.payment && <hr className="mt-2 border-stone-300 w-[100%]"/>}
                             {fieldIsClicked.payment &&
                                 <div className="*:even:bg-stone-100">
-                                    {paymentMethodOptions.map(item => {
-                                        return <div 
+                                    {paymentMethodOptions.map((item, index) => {
+                                        return <div key={index}
                                                     onClick={() => {
                                                         setInvoiceData((prev: Invoice) => ({ ...prev, paymentMethod: item }));
                                                         setFieldIsClicked(prev => ({ ...prev, payment: false }))
@@ -160,8 +162,8 @@ export default function PaymentSetup({ invoice }: { invoice?: Invoice}){
                             {fieldIsClicked.billing && <hr className="mt-2 border-stone-300 w-[100%]"/>}
                             {fieldIsClicked.billing &&
                                 <div className="*:even:bg-stone-100">
-                                    {billingCycleOptions.map(item => {
-                                        return <div 
+                                    {billingCycleOptions.map((item, index) => {
+                                        return <div key={index}
                                                     onClick={() => {
                                                         setInvoiceData((prev: Invoice) => ({ ...prev, billingCycle: item }));
                                                         setFieldIsClicked(prev => ({ ...prev, billing: false }))
@@ -194,7 +196,7 @@ export default function PaymentSetup({ invoice }: { invoice?: Invoice}){
                 <ErrorMessage errorMessage={errorMessage} />
             </div>
             <div className="flex gap-3 justify-end mt-5">
-                <div onClick={handleSaveToDraft}><LinearGradient outline>Save as Draft</LinearGradient></div>
+                <div onClick={handleSaveToDraft}><LinearGradient outline>Save {!isMobile && "as Draft"}</LinearGradient></div>
                 <div onClick={handleSendInvoice}><LinearGradient>{isLoading ? <Oval height={20} width={20} speed={.5} /> : <div className="flex items-center gap-2"><p>Send Invoice</p><FaArrowRight/></div>}</LinearGradient></div>
             </div> 
             { notificationShow.display && <div>
