@@ -11,5 +11,5 @@ export interface bankAccountInterface {
     confirmInput: boolean   
 }
 
-export const accountTypeOptions = ["Savings", "Checking"] as const
+export const accountTypeOptions = ["Personal Savings", "Personal Checking", "Business Savings", "Business Checking"] as const
 export type AccountType = typeof accountTypeOptions[number]

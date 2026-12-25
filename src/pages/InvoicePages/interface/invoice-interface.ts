@@ -40,7 +40,7 @@ export const defaultInvoice: Invoice = {
   firstBillingDate: "",
   lineItems: [],
   grandTotal: 0,
-  paymentMethod: "" as PaymentMethod,
+  paymentMethod: "ACH" as PaymentMethod,
   billingCycle: "" as BillingCycle,
   status: "" as InvoiceStatus,
   createdAt: undefined,
@@ -53,7 +53,7 @@ export interface InvoiceStats {
     totalOverdue: number;
 }
 
-export const paymentMethodOptions = ["Bank transfer", "Credit card", "Debit card"] as const
+export const paymentMethodOptions = ["ACH"] as const
 export const billingCycleOptions = ["Daily", "Weekly", "Biweekly", "Monthly", "Bimonthly"] as const
 export const invoiceStatusOptions = ["pending", "overdue", "paid"] as const
 
